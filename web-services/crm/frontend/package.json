@@ -1,0 +1,39 @@
+{
+  "name": "crm-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "crm frontend: React + TanStack. Backend either in the page (proto: MSW + Hono + zod, server/) or the real loco backend (stage), see src/core/mode.ts",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "missing-ru": "node tools/missing-ru.mjs",
+    "build:proto": "VITE_PROTO_BUILD=1 vite build",
+    "build:demo": "VITE_PROTO_BUILD=1 VITE_DEMO=1 vite build",
+    "check:landing": "node tools/check-landing.mjs",
+    "check:errors": "node tools/check-errors.mjs"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "0.9.1",
+    "@hookform/resolvers": "7.0.5",
+    "@tanstack/react-query": "5.107.1",
+    "@tanstack/react-router": "1.170.46",
+    "hono": "4.13.17",
+    "lucide-react": "0.553.0",
+    "msw": "3.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.91.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.7",
+    "@tanstack/router-plugin": "1.169.0",
+    "@types/node": "^24.19.2"
+  }
+}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t(key="not-found-title", lang=lang) }}{% endblock title %}
+{% block seo %}<meta name="robots" content="noindex">{% endblock seo %}
+{% block content %}
+<section class="hero">
+  <div class="container hero__inner">
+    <p class="eyebrow">404</p>
+    <h1>{{ t(key="not-found-title", lang=lang) }}</h1>
+    <p class="lead">{{ t(key="not-found-lead", lang=lang) }}</p>
+    <div class="hero__actions"><a class="button" href="/">{{ t(key="not-found-home", lang=lang) }}</a></div>
+  </div>
+</section>
+{% endblock content %}

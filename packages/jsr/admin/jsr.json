@@ -1,0 +1,72 @@
+{
+  "name": "@lab/admin",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./src/index.ts",
+    "./vite": "./vite.js",
+    "./api": "./src/api.ts",
+    "./extend": "./src/extend.tsx",
+    "./host": "./src/host.ts",
+    "./layout": "./src/layout.tsx",
+    "./nav": "./src/nav.ts",
+    "./routes": "./src/routes.tsx",
+    "./ru": "./src/ru.ts",
+    "./pages/Login": "./src/pages/Login.tsx",
+    "./pages/PermissionPicker": "./src/pages/PermissionPicker.tsx",
+    "./pages/Permissions": "./src/pages/Permissions.tsx",
+    "./pages/Profile": "./src/pages/Profile.tsx",
+    "./pages/Roles": "./src/pages/Roles.tsx",
+    "./pages/Sessions": "./src/pages/Sessions.tsx",
+    "./pages/Tasks": "./src/pages/Tasks.tsx",
+    "./pages/Users": "./src/pages/Users.tsx",
+    "./pages/shared": "./src/pages/shared.tsx",
+    "./ui/forms": "./src/ui/forms.tsx",
+    "./ui/icons": "./src/ui/icons.ts",
+    "./ui/navigation": "./src/ui/navigation.tsx",
+    "./ui/overlays": "./src/ui/overlays.tsx",
+    "./ui/primitives": "./src/ui/primitives.tsx",
+    "./ui/shell": "./src/ui/shell.tsx",
+    "./ui/table": "./src/ui/table.tsx",
+    "./ui/toast": "./src/ui/toast.tsx",
+    "./server/api": "./server/api.ts",
+    "./server": "./server/index.ts",
+    "./server/permissions": "./server/permissions.ts",
+    "./server/seed": "./server/seed.ts",
+    "./server/tasks": "./server/tasks.ts",
+    "./server/types": "./server/types.ts",
+    "./styles": "./src/styles.ts"
+  },
+  "imports": {
+    "react": "npm:react@^19.2.0",
+    "react-dom": "npm:react-dom@^19.2.0",
+    "@tanstack/react-query": "npm:@tanstack/react-query@^5.90.0",
+    "@tanstack/react-router": "npm:@tanstack/react-router@^1.130.0",
+    "zod": "npm:zod@^4.1.0",
+    "hono": "npm:hono@^4.9.0",
+    "@types/react": "npm:@types/react@^19.2.0",
+    "@lab/toast": "jsr:@lab/toast@^0.1.0",
+    "@lab/toast/swipe": "jsr:@lab/toast@^0.1.0/swipe"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "server",
+      "tools",
+      "vite.js",
+      "vite.d.ts",
+      "README.md",
+      "jsr.json"
+    ]
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "jsxImportSourceTypes": "@types/react",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ]
+  }
+}

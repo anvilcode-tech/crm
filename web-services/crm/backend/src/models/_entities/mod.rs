@@ -1,0 +1,20 @@
+//! `SeaORM` entities
+
+pub mod prelude;
+pub mod account_contacts;
+pub mod accounts;
+pub mod automation_rules;
+pub mod comments;
+pub mod contacts;
+pub mod documents;
+pub mod leads;
+pub mod notifications;
+pub mod price_books;
+pub mod products;
+pub mod quotes;
+pub mod support_tickets;
+pub mod task_reminders;
+pub mod task_time_entries;
+pub mod tasks;
+pub mod users;
+pub mod wiki_articles;

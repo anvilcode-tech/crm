@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block seo %}
+<link rel="canonical" href="{{ site_url }}/">
+<script type="application/ld+json">{{ json_ld | safe }}</script>
+{% endblock seo %}
+{% block content %}
+<section class="hero">
+  <div class="container hero__inner">
+    <p class="eyebrow">{{ t(key="eyebrow", lang=lang) }}</p>
+    <h1>{{ t(key="headline", lang=lang) }}</h1>
+    <p class="lead">AnvilCode CRM {{ t(key="lead", lang=lang) }}</p>
+    <div class="hero__actions">
+      <a class="button button--lg" href="{{ demo_url }}" data-testid="try-demo">{{ t(key="try-demo", lang=lang) }}</a>
+      <a class="button button--lg button--outline" href="/app">{{ t(key="open-app", lang=lang) }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <h2>{{ t(key="features-title", lang=lang) }}</h2>
+    <p class="section__lead">{{ t(key="features-lead", lang=lang) }}</p>
+    <div class="grid">
+      {% for n in [1, 2, 3, 4, 5, 6] %}
+      <article class="card">
+        <span class="card__icon" aria-hidden="true">{{ t(key="feature-" ~ n ~ "-icon", lang=lang) }}</span>
+        <h3>{{ t(key="feature-" ~ n ~ "-title", lang=lang) }}</h3>
+        <p>{{ t(key="feature-" ~ n ~ "-text", lang=lang) }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--muted" id="how">
+  <div class="container">
+    <h2>{{ t(key="how-title", lang=lang) }}</h2>
+    <ol class="steps">
+      {% for n in [1, 2, 3] %}
+      <li class="step">
+        <span class="step__number">{{ n }}</span>
+        <div><h3>{{ t(key="step-" ~ n ~ "-title", lang=lang) }}</h3><p>{{ t(key="step-" ~ n ~ "-text", lang=lang) }}</p></div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="demo">
+  <div class="container demo">
+    <div>
+      <h2>{{ t(key="demo-title", lang=lang) }}</h2>
+      <p class="section__lead">{{ t(key="demo-lead", lang=lang) }}</p>
+    </div>
+    <form class="demo__form" hx-post="/demo-request" hx-target="#demo-status" hx-swap="innerHTML">
+      <label class="sr-only" for="demo-email">{{ t(key="work-email", lang=lang) }}</label>
+      <input id="demo-email" class="input" type="email" name="email" placeholder="{{ t(key="email-placeholder", lang=lang) }}" required>
+      <button class="button" type="submit">{{ t(key="request-demo", lang=lang) }}</button>
+      <p id="demo-status" class="demo__status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+{% endblock content %}

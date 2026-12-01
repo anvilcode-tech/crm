@@ -1,0 +1,22 @@
+//! `SeaORM` Entity (hand-written to match migration m20261120_000003_crm)
+
+use sea_orm::entity::prelude::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
+#[sea_orm(table_name = "account_contacts")]
+pub struct Model {
+    #[sea_orm(primary_key)]
+    pub id: i64,
+    pub created_at: DateTimeWithTimeZone,
+    pub account_id: i64,
+    pub name: String,
+    pub email: String,
+    pub title: String,
+    pub phone: String,
+}
+
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {}
+
+impl ActiveModelBehavior for ActiveModel {}

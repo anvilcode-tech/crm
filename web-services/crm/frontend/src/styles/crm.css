@@ -1,0 +1,89 @@
+/* The look of the cabinet beyond the ui-kit: toasts, the auth pages, the pipeline board, the quote editor, the analytics grid. */
+.crm-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 100; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); }
+.crm-toast { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); animation: ui-slide-up .2s ease-out; }
+.crm-toast[data-kind="error"] { border-color: color-mix(in srgb, var(--destructive) 50%, var(--border)); }
+.crm-toast strong { font-size: 14px; font-weight: 600; }
+.crm-toast span { font-size: 13px; color: var(--muted-foreground); }
+
+.layout-footer { display: flex; justify-content: space-between; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); }
+.crm-menu-trigger { display: none; }
+@media (max-width: 800px) { .crm-menu-trigger { display: inline-flex; } }
+.crm-lang { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-md); background: var(--muted); }
+.crm-lang button { height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: none; font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+.crm-lang button[aria-pressed="true"] { background: var(--background); color: var(--foreground); box-shadow: var(--shadow-sm); }
+.crm-bell { position: relative; }
+.crm-bell-count { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--destructive); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.app-status { padding: 24px; }
+
+/* auth */
+.layout-auth { display: grid; place-items: center; min-height: 100vh; padding: 24px; background: var(--muted); }
+.auth-card { position: relative; display: grid; gap: 20px; width: min(400px, 100%); padding: 28px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); box-shadow: var(--shadow-sm); }
+.auth-locale { position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; }
+.auth-title { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.auth-sub { margin-top: 4px; font-size: 14px; color: var(--muted-foreground); }
+.auth-form { display: grid; gap: 16px; }
+.auth-links { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.auth-links a { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+.auth-error { font-size: 14px; color: var(--destructive); }
+.auth-notice { font-size: 14px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--success-bg); color: var(--success-fg); }
+.auth-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 14px; }
+.auth-dl dt { color: var(--muted-foreground); }
+.auth-dl dd { margin: 0; }
+.auth-brandrow { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+
+/* pipeline board (legacy sales-pipeline.css) */
+.pipeline-board { display: grid; grid-template-columns: repeat(6, minmax(220px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+.pipeline-column { display: grid; align-content: start; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--muted); }
+.pipeline-column-head { display: flex; align-items: center; justify-content: space-between; }
+.pipeline-column-head h2 { font-size: 14px; font-weight: 600; }
+.pipeline-cards { display: grid; gap: 8px; }
+.pipeline-card { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); box-shadow: var(--shadow-xs); }
+.pipeline-card-top { display: flex; justify-content: space-between; gap: 8px; }
+.pipeline-card-name { font-weight: 600; }
+.pipeline-score { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; color: var(--muted-foreground); }
+.pipeline-card-company, .pipeline-card-email, .pipeline-card-reason { font-size: 12px; color: var(--muted-foreground); }
+.pipeline-card-company { display: flex; align-items: center; gap: 4px; }
+.pipeline-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
+.pipeline-move { height: 28px; font-size: 12px; }
+.pipeline-empty { font-size: 12px; color: var(--muted-foreground); text-align: center; padding: 8px 0; }
+
+/* analytics, time tracking, quote editor, notification inbox */
+.analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.analytics-breakdown { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.analytics-breakdown-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 14px; }
+.analytics-breakdown-value { display: inline-flex; gap: 8px; align-items: baseline; }
+.time-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+.time-entry, .reminder-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.time-entry:last-child, .reminder-row:last-child { border-bottom: 0; }
+.time-entry small, .reminder-row small { display: block; color: var(--muted-foreground); }
+.quote-lines { display: grid; gap: 8px; }
+.quote-line { display: grid; grid-template-columns: minmax(0, 3fr) 90px 120px 130px auto; gap: 8px; align-items: center; }
+.quote-line-total { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted-foreground); font-size: 14px; }
+.quote-lines-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.inline-form { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.inline-form .ui-input { max-width: 260px; }
+.stack { display: grid; gap: 16px; }
+.ui-form.wide { max-width: 880px; }
+.pre-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 800px) { .quote-line { grid-template-columns: 1fr 1fr; } }
+
+/* products: the Table | Grid switch and the card grid (legacy app.css) */
+.ui-segmented { display: inline-flex; gap: 2px; height: 36px; padding: 3px; border-radius: var(--radius-lg); background: var(--muted); }
+.ui-segmented-item { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-md); background: none; color: color-mix(in srgb, var(--foreground) 60%, transparent); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .15s; }
+.ui-segmented-item[data-active="true"] { background: var(--background); color: var(--foreground); box-shadow: var(--shadow-sm); }
+.ui-product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.ui-product-card { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); box-shadow: var(--shadow-sm); transition: box-shadow .15s, transform .15s; }
+.ui-product-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.ui-product-media { display: grid; place-items: center; height: 132px; border-radius: var(--radius-lg); background: linear-gradient(135deg, hsl(var(--hue) 75% 92%), hsl(calc(var(--hue) + 45) 75% 85%)); color: hsl(var(--hue) 55% 32%); }
+.ui-product-body { display: grid; gap: 4px; padding: 0 4px 4px; }
+.ui-product-name { font-weight: 600; font-size: 15px; }
+.ui-product-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.ui-product-price { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dark .ui-product-media { background: linear-gradient(135deg, hsl(var(--hue) 35% 22%), hsl(calc(var(--hue) + 45) 35% 18%)); color: hsl(var(--hue) 70% 80%); }
+.ui-cell-mono { font-family: var(--font-mono); font-size: 13px; }
+.ui-cell-number { font-variant-numeric: tabular-nums; }
+.ui-cell-muted { color: var(--muted-foreground); }
+
+/* the public demo: a strip on top of every page (src/modules/demo) */
+.crm-demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius, 8px); border: 1px solid var(--border); background: var(--muted); font-size: 14px; }
+.crm-demo-links { display: flex; gap: 8px; flex-wrap: wrap; }

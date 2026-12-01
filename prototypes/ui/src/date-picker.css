@@ -1,0 +1,173 @@
+/* Date field and Calendar (ui-kit standard: Date field, Calendar). Only the tokens of tokens.css; the sizes are on the 4 px grid
+   (control 32 / 40 / 48, the day cell 36), the focus ring is 3 px, the states go default, hover, pressed, focus, disabled. */
+
+/* ---- the date field: a 40 px box (sm 32, lg 48) with the date and a Lucide calendar icon at the right ---- */
+.dp-field {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--size-control-md);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--color-line-300);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-white);
+  color: var(--color-ink-900);
+  font: inherit;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.dp-field--sm { height: var(--size-control-sm); padding: 0 var(--space-8); }
+.dp-field--lg { height: var(--size-control-lg); padding: 0 var(--space-16); font-size: var(--font-size-body-lg); }
+.dp-field__value { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dp-field__value.is-placeholder { color: var(--color-ink-400); }
+.dp-field__icon { flex: none; color: var(--color-ink-500); }
+.dp-field:hover { border-color: var(--color-ink-300); background: var(--color-surface-sunken); }
+.dp-field:active { background: var(--color-surface-pressed); }
+.dp-field:focus-visible,
+.dp-field[aria-expanded="true"] { outline: 3px solid color-mix(in srgb, var(--color-brand-600) 40%, transparent); outline-offset: 0; border-color: var(--color-brand-600); }
+.dp-field[aria-invalid="true"] { border-color: var(--color-danger-500); }
+.dp-field[aria-invalid="true"]:focus-visible { outline-color: color-mix(in srgb, var(--color-danger-500) 40%, transparent); }
+.dp-field:disabled { cursor: not-allowed; background: var(--color-surface-sunken); border-color: var(--color-line-200); color: var(--color-ink-300); }
+.dp-field:disabled .dp-field__icon { color: var(--color-ink-300); }
+
+/* ---- the popup: under the field, fixed to the window (a portal on <body>), a card of 12 px radius ---- */
+.dp-popup {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: calc(7 * 36px + 2 * var(--space-16));
+  padding: var(--space-16);
+  border: 1px solid var(--color-line-300);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-white);
+  color: var(--color-ink-900);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+}
+.dp-scrim { position: fixed; inset: 0; z-index: 999; background: var(--color-overlay-backdrop); }
+.dp-popup__grab { display: none; }
+
+.dp-cal { display: flex; flex-direction: column; gap: var(--space-8); touch-action: pan-y; /* a horizontal swipe flips the month (Calendar.tsx) */ }
+.dp-cal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); height: var(--size-control-sm); }
+.dp-cal__title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  flex: 1 1 auto;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink-900);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.dp-cal__title svg { color: var(--color-ink-500); transition: transform 0.15s; }
+.dp-cal__title[aria-expanded="true"] svg { transform: rotate(180deg); }
+.dp-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink-700);
+  cursor: pointer;
+}
+.dp-icon-btn:hover { background: var(--color-surface-alt); }
+.dp-icon-btn:active { background: var(--color-surface-pressed); }
+.dp-icon-btn:disabled { color: var(--color-ink-300); background: transparent; cursor: not-allowed; }
+.dp-icon-btn:focus-visible,
+.dp-cal__title:focus-visible,
+.dp-text-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-brand-600) 40%, transparent); outline-offset: 0; }
+
+/* the days: 7 columns of 36 px, the weekday row, six weeks */
+.dp-grid { display: flex; flex-direction: column; }
+.dp-grid__row { display: grid; grid-template-columns: repeat(7, 36px); }
+.dp-grid__weekday {
+  display: grid;
+  place-items: center;
+  height: var(--size-control-sm);
+  color: var(--color-ink-500);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+}
+.dp-cell {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-900);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+}
+.dp-day { width: 36px; height: 36px; border-radius: var(--radius-pill); } /* round days, like the ui-kit Calendar (Day / Default, Today, Selected) */
+.dp-cell:hover { background: var(--color-brand-50); }
+.dp-cell:active { background: var(--color-brand-100); }
+.dp-cell:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-brand-600) 40%, transparent); outline-offset: 0; }
+.dp-cell.is-muted { color: var(--color-ink-400); }
+.dp-cell.is-today { background: var(--color-brand-50); box-shadow: inset 0 0 0 1px var(--color-brand-600); font-weight: var(--font-weight-semibold); }
+.dp-cell.is-selected,
+.dp-cell.is-selected:hover,
+.dp-cell.is-selected:active { background: var(--color-brand-600); color: var(--color-surface-white); font-weight: var(--font-weight-semibold); }
+.dp-cell.is-selected.is-today { box-shadow: none; }
+.dp-cell.is-in-week:not(.is-selected) { background: var(--color-brand-100); border-radius: 0; }
+.dp-cell.is-week-start { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+.dp-cell.is-week-end { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.dp-cell.is-disabled,
+.dp-cell:disabled { color: var(--color-ink-300); background: transparent; box-shadow: none; cursor: not-allowed; text-decoration: line-through; text-decoration-color: var(--color-line-300); }
+
+/* the months and the years: 3 columns, 4 rows of 40 px */
+.dp-pick { display: flex; flex-direction: column; gap: var(--space-4); }
+.dp-pick__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+.dp-pick__item { height: var(--size-control-md); border-radius: var(--radius-control); }
+
+.dp-cal__foot { display: flex; align-items: center; justify-content: space-between; min-height: var(--size-control-sm); border-top: 1px solid var(--color-line-200); padding-top: var(--space-8); margin-top: var(--space-4); }
+.dp-text-btn {
+  height: var(--size-control-sm);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-brand-700);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+.dp-text-btn:hover { background: var(--color-brand-50); }
+.dp-text-btn:active { background: var(--color-brand-100); }
+.dp-text-btn:disabled { color: var(--color-ink-300); background: transparent; cursor: not-allowed; }
+.dp-text-btn--muted { color: var(--color-ink-500); }
+
+/* a bottom sheet at 600 px and below: full width, rounded on top, the day cells fill the row (40 px tall) */
+@media (max-width: 600px) {
+  .dp-popup {
+    inset: auto 0 0 0;
+    width: auto;
+    padding: var(--space-8) var(--space-16) var(--space-24);
+    border-width: 1px 0 0;
+    border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+  }
+  .dp-popup__grab { display: block; width: var(--space-48); height: var(--space-4); margin: 0 auto var(--space-8); border-radius: var(--radius-pill); background: var(--color-line-300); }
+  .dp-grid__row { grid-template-columns: repeat(7, 1fr); }
+  .dp-day { width: auto; height: var(--size-control-md); }
+  .dp-pick__item { height: var(--size-control-lg); }
+}

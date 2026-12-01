@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="{{ lang_code | default(value="en") }}" data-locales="{{ locales | join(sep=",") }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t(key="site-title", lang=lang) }}{% endblock title %}</title>
+  <meta name="description" content="{% block description %}{{ t(key="site-description", lang=lang) }}{% endblock description %}">
+  <meta property="og:site_name" content="AnvilCode CRM">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ t(key="site-title", lang=lang) }}">
+  <meta property="og:description" content="{{ t(key="site-description", lang=lang) }}">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  {% block seo %}{% endblock seo %}
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script>
+    /* the theme before the first paint: the choice of the app (`crm-theme`: light, dark or system), else the system setting */
+    (function () {
+      try {
+        var choice = localStorage.getItem("crm-theme");
+        var dark = choice === "dark" || (choice !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="/static/vendor/htmx.min.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="/"><span class="brand__mark">A</span>AnvilCode CRM</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/#features">{{ t(key="nav-features", lang=lang) }}</a>
+        <a href="/#how">{{ t(key="nav-how", lang=lang) }}</a>
+        <a href="/#demo">{{ t(key="nav-demo", lang=lang) }}</a>
+      </nav>
+      <div class="site-header__actions">
+        {% if locales | length > 1 %}
+        {% for code in locales %}{% if code != lang_code %}<a class="button button--ghost" href="/lang/{{ code }}" hreflang="{{ code }}">{{ code | upper }}</a>{% endif %}{% endfor %}
+        {% endif %}
+        <button class="button button--ghost" id="theme-toggle" type="button" aria-label="{{ t(key="toggle-dark", lang=lang) }}">&#9680;</button>
+        <a class="button button--outline" href="/app/login">{{ t(key="sign-in", lang=lang) }}</a>
+        <a class="button" href="/app">{{ t(key="open-app", lang=lang) }}</a>
+      </div>
+    </div>
+  </header>
+  <main>{% block content %}{% endblock content %}</main>
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>&copy; {{ year }} AnvilCode CRM. {{ t(key="footer-built", lang=lang) }}</span>
+      <span><a href="/app/admin">{{ t(key="admin", lang=lang) }}</a> &middot; <a href="/api/health">{{ t(key="status", lang=lang) }}</a></span>
+    </div>
+  </footer>
+  <script>
+    document.getElementById("theme-toggle").addEventListener("click", function () {
+      var dark = !document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", dark);
+      try { window.localStorage.setItem("crm-theme", dark ? "dark" : "light"); } catch (e) {}
+    });
+  </script>
+</body>
+</html>

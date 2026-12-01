@@ -1,0 +1,13 @@
+# the context of web-services/crm/frontend/Dockerfile is the repository root: only what the build needs goes in
+*
+!prototypes/ui
+!packages/jsr/admin
+!packages/jsr/toast
+!prototypes/ai-comments-plugin.js
+!prototypes/ui-suite-plugin.js
+!web-services/crm/frontend
+**/node_modules
+**/dist
+**/dist-demo
+**/.git
+web-services/crm/frontend/e2e

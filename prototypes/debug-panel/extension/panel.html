@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Lab debug panel</title>
+    <link rel="stylesheet" href="panel.css" />
+    <script src="core.js" defer></script>
+    <script src="tab-flow.js" defer></script>
+    <script src="tab-store.js" defer></script>
+    <script src="tab-mail.js" defer></script>
+    <script src="tab-http.js" defer></script>
+    <script src="tab-map.js" defer></script>
+    <script src="tab-tests.js" defer></script>
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <header id="bar">
+      <span id="dot" class="off"></span>
+      <span id="status">connecting…</span>
+      <span class="spacer"></span>
+      <span id="session"></span>
+      <button id="reset" title="Throw the data away and seed it again">reset data</button>
+      <button id="clear" title="Clear the recorded events">clear log</button>
+      <button id="rescan" title="Ask the page for the agent again">rescan</button>
+      <!-- only when the panel is docked in the page (a frame): it asks the page to close the dock; in DevTools there is nothing to hide -->
+      <button id="hide" class="icon" title="Hide the panel" aria-label="Hide the debug panel">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l4 4 4-4"/></svg>
+      </button>
+    </header>
+
+    <nav id="tabs">
+      <button data-tab="flow" class="active">Flow</button>
+      <button data-tab="store">Store</button>
+      <button data-tab="mail">Mail</button>
+      <button data-tab="http">HTTP</button>
+      <button data-tab="map">Map</button>
+      <button data-tab="tests">Tests</button>
+    </nav>
+
+    <main id="view">
+      <section id="tab-flow" class="tab active"></section>
+      <section id="tab-store" class="tab"></section>
+      <section id="tab-mail" class="tab"></section>
+      <section id="tab-http" class="tab"></section>
+      <section id="tab-map" class="tab"></section>
+      <section id="tab-tests" class="tab"></section>
+    </main>
+    <div id="toast"></div>
+  </body>
+</html>

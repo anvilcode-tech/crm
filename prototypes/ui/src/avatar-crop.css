@@ -1,0 +1,46 @@
+/* The crop window of a profile photo (AvatarCrop.tsx). Only ui-kit tokens, each with a plain fallback, so an app without them (teamfind) still looks right. */
+.avatar-crop { display: flex; flex-direction: column; gap: 16px; width: 280px; max-width: 100%; margin: 0 auto; }
+.avatar-crop > p { margin: 0; }
+.avatar-crop-hint { color: var(--color-ink-500, #64748b); font-size: var(--font-size-body, 14px); }
+.avatar-crop-error { color: var(--color-danger-500, #dc2626); font-size: var(--font-size-body, 14px); }
+.avatar-crop-view { position: relative; overflow: hidden; border-radius: 12px; background: var(--color-surface-sunken, #f1f5f9); cursor: grab; touch-action: none; user-select: none; }
+.avatar-crop-view:active { cursor: grabbing; }
+.avatar-crop-view img { position: absolute; max-width: none; max-height: none; pointer-events: none; }
+.avatar-crop-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgb(0 0 0 / 0.45); outline: 2px solid #fff; outline-offset: -2px; pointer-events: none; }
+.avatar-crop-zoom { display: flex; align-items: center; gap: 12px; }
+.avatar-crop-zoom[hidden] { display: none; } /* a touch screen: the zoom is a pinch on the window */
+.avatar-crop-zoom input[type='range'] { flex: 1; min-width: 0; accent-color: var(--color-brand-600, var(--primary-600, #4f46e5)); }
+.avatar-crop-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* the plain buttons (an app passes its own classes instead) */
+.avc-btn { display: inline-flex; align-items: center; justify-content: center; height: var(--size-control-md, 40px); padding: 0 16px; border-radius: var(--radius-control, 8px);
+  border: 1px solid var(--color-line-300, #cbd5e1); background: var(--color-surface-white, #fff); color: var(--color-ink-900, #0f172a);
+  font: inherit; font-size: var(--font-size-body, 14px); font-weight: var(--font-weight-medium, 500); cursor: pointer; }
+.avc-btn:hover:not(:disabled) { background: var(--color-surface-sunken, #f1f5f9); }
+.avc-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-brand-600, #4f46e5) 40%, transparent); outline-offset: 0; }
+.avc-btn:disabled { opacity: 0.5; cursor: default; }
+.avc-btn--primary { border-color: var(--color-brand-600, #4f46e5); background: var(--color-brand-600, #4f46e5); color: var(--color-surface-white, #fff); }
+.avc-btn--primary:hover:not(:disabled) { background: var(--color-brand-700, #4338ca); }
+.avc-btn--danger { border-color: var(--color-danger-500, #dc2626); background: var(--color-danger-500, #dc2626); color: #fff; }
+.avc-btn--danger:hover:not(:disabled) { filter: brightness(0.92); }
+.avc-btn--icon { width: var(--size-control-sm, 32px); height: var(--size-control-sm, 32px); padding: 0; font-size: 18px; line-height: 1; }
+
+/* the dialog of AvatarCropDialog */
+.avc-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: var(--color-overlay-backdrop, rgb(15 23 42 / 0.5)); }
+.avc-dialog { width: min(344px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 24px 32px; border-radius: var(--radius-dialog, 16px);
+  background: var(--color-surface-white, #fff); color: var(--color-ink-900, #0f172a); box-shadow: var(--shadow-card, 0 10px 30px rgb(0 0 0 / 0.2)); font-family: var(--font-family-base, inherit); }
+.avc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.avc-title { margin: 0; font-size: var(--font-size-body-lg, 18px); font-weight: var(--font-weight-semibold, 600); }
+.avc-close { width: 32px; height: 32px; border: 0; border-radius: var(--radius-control, 8px); background: transparent; color: var(--color-ink-500, #64748b); font-size: 22px; line-height: 1; cursor: pointer; }
+.avc-close:hover { background: var(--color-surface-alt, #f8fafc); }
+@media (max-width: 400px) { .avc-dialog { padding: 20px 16px; } }
+
+/* the × that removes the current photo: a small round button at the top right of the avatar (on the circle at 45 degrees) */
+.avatar-remove-wrap { position: relative; display: inline-block; flex: none; line-height: 0; }
+.avatar-remove-x { position: absolute; top: calc(14.6% - 12px); right: calc(14.6% - 12px); z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 2px solid var(--color-surface-white, #fff); border-radius: 50%; background: var(--color-ink-700, #334155); color: #fff; cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+.avatar-remove-x:hover { background: var(--color-danger-500, #dc2626); }
+.avatar-remove-x:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-brand-600, #4f46e5) 40%, transparent); outline-offset: 1px; }
+.avatar-remove-confirm { display: flex; flex-direction: column; gap: 16px; }
+.avatar-remove-confirm > p { margin: 0; }

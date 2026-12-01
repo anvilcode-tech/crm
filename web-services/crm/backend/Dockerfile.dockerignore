@@ -1,0 +1,10 @@
+# the context of web-services/crm/backend/Dockerfile is the repository root: only what the build needs goes in
+*
+!packages/cargo
+!web-services/crm/backend
+**/target
+**/node_modules
+**/.git
+web-services/crm/backend/frontend
+web-services/crm/backend/tests
+web-services/crm/backend/examples

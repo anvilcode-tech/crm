@@ -1,0 +1,23 @@
+{
+  "name": "@lab/toast",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./vite": "./vite.js",
+    "./swipe": "./src/swipe.ts"
+  },
+  "imports": {
+    "react": "npm:react@^19.2.0",
+    "@types/react": "npm:@types/react@^19.2.0"
+  },
+  "publish": {
+    "include": ["src", "vite.js", "vite.d.ts", "README.md", "jsr.json"]
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "jsxImportSourceTypes": "@types/react",
+    "lib": ["dom", "dom.iterable", "esnext"]
+  }
+}
