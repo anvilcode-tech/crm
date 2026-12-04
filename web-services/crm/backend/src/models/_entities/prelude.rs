@@ -1,6 +1,4 @@
 //! `SeaORM` entities
-pub use super::account_contacts::Entity as AccountContacts;
-pub use super::accounts::Entity as Accounts;
 pub use super::automation_rules::Entity as AutomationRules;
 pub use super::comments::Entity as Comments;
 pub use super::contacts::Entity as Contacts;
@@ -16,3 +14,16 @@ pub use super::task_time_entries::Entity as TaskTimeEntries;
 pub use super::tasks::Entity as Tasks;
 pub use super::users::Entity as Users;
 pub use super::wiki_articles::Entity as WikiArticles;
+pub use super::customer_contacts::Entity as CustomerContacts;
+pub use super::customers::Entity as Customers;
+pub use super::finance_entries::Entity as FinanceEntries;
+pub use super::orders::Entity as Orders;
+pub use super::organizations::Entity as Organizations;
+pub use super::workspace_invites::Entity as WorkspaceInvites;
+pub use super::workspace_members::Entity as WorkspaceMembers;
+pub use super::workspaces::Entity as Workspaces;
+pub use super::sellers::Entity as Sellers;
+pub use super::departments::Entity as Departments;
+pub use super::positions::Entity as Positions;
+pub use super::project_features::Entity as ProjectFeatures;
+pub use super::projects::Entity as Projects;

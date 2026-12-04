@@ -3,6 +3,8 @@
 !prototypes/ui
 !packages/jsr/admin
 !packages/jsr/toast
+!packages/jsr/cast
+!packages/cargo/seed/cast.json
 !prototypes/ai-comments-plugin.js
 !prototypes/ui-suite-plugin.js
 !web-services/crm/frontend

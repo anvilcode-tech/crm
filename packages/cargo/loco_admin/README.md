@@ -42,7 +42,7 @@ It needs the service to have a loco `users` table (`id`, `pid`, `email`, `name`,
    .add_route(loco_admin::routes())
    ```
 
-Then give the demo account `admin@mail.com` the role `admin` (`role_names = ["admin"]`); it passes every check and the React admin (`canManage`) opens for it. In the React app nothing changes: in `stage` mode `/api/admin` goes to loco.
+The administrator is `APP_ADMIN_LOGIN` of the env (`ensure_env_admin`), with the role `admin`; it passes every check and the React admin (`canManage`) opens for it. In the React app nothing changes: in `stage` mode `/api/admin` goes to loco.
 
 ## The administrator of a deployment
 

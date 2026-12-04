@@ -1,0 +1,14 @@
+[
+  { "slug": "iron-man", "name": ["Iron Man", "Железный человек"], "role": ["Director", "Директор"] },
+  { "slug": "black-widow", "name": ["Black Widow", "Чёрная вдова"], "role": ["HR manager", "HR-менеджер"] },
+  { "slug": "spider-man", "name": ["Spider Man", "Человек-паук"], "role": ["Frontend developer", "Фронтенд-разработчик"] },
+  { "slug": "hulk", "name": ["Hulk", "Халк"], "role": ["Backend developer", "Бэкенд-разработчик"] },
+  { "slug": "hermione-granger", "name": ["Hermione Granger", "Гермиона Грейнджер"], "role": ["Analyst", "Аналитик"] },
+  { "slug": "luke-skywalker", "name": ["Luke Skywalker", "Люк Скайуокер"], "role": ["Backend developer", "Бэкенд-разработчик"] },
+  { "slug": "nikola-tesla", "name": ["Nikola Tesla", "Никола Тесла"], "role": ["Electronics engineer", "Инженер-электронщик"] },
+  { "slug": "lisa-simpson", "name": ["Lisa Simpson", "Лиза Симпсон"], "role": ["Frontend developer", "Фронтенд-разработчик"] },
+  { "slug": "doc-brown", "name": ["Doc Brown", "Док Браун"], "role": ["Founder", "Основатель"] },
+  { "slug": "marty-mcfly", "name": ["Marty McFly", "Марти Макфлай"], "role": ["Designer", "Дизайнер"] },
+  { "slug": "marge-simpson", "name": ["Marge Simpson", "Мардж Симпсон"], "role": ["Customer", "Заказчик"] },
+  { "slug": "homer-simpson", "name": ["Homer Simpson", "Гомер Симпсон"], "role": ["Freelancer", "Фрилансер"] }
+]

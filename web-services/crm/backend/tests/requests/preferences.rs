@@ -1,7 +1,7 @@
-//! `PUT /api/auth/preferences` (the language of the account), the language of the public pages for a signed-in person, and the demo accounts.
+//! `PUT /api/auth/preferences` (the language of the account), the language of the public pages for a signed-in person, the seed reload and the administrator of a deployment.
 use axum::http::header::{ACCEPT_LANGUAGE, COOKIE, SET_COOKIE};
 use loco_rs::testing::prelude::*;
-use crm::{app::App, initializers::demo_users};
+use crm::{app::App, seed};
 use serde_json::{json, Value};
 use serial_test::serial;
 
@@ -64,33 +64,44 @@ async fn the_language_of_the_account() {
 
 #[tokio::test]
 #[serial]
-async fn the_demo_accounts_and_data_are_made_once() {
+async fn a_seed_reload_makes_the_cast_and_their_workspaces() {
     request::<App, _, _>(|request, ctx| async move {
+        let deployment = std::env::var("DEPLOYMENT_ENV").ok();
+        let reload = || loco_admin::demo::reload(&ctx, false, seed::WIPE, seed::load);
         std::env::set_var("SEED_CONTACTS", "40");
-        demo_users::ensure_all(&ctx).await.expect("the demo accounts");
-        let user = sign_in(&request, "user@mail.com", "pass").await;
-        let (_, leads) = get(&request, &user, "/api/crm/leads").await;
-        let count = leads.as_array().map_or(0, Vec::len);
-        assert_eq!(count, 12);
-        let (_, page) = get(&request, &user, "/api/crm/contacts/search?per_page=10").await;
-        assert_eq!((page["total_all"].as_i64(), page["items"].as_array().map(Vec::len)), (Some(40), Some(10)));
-        let (_, me) = get(&request, &user, "/api/crm/me").await;
-        assert_eq!(me["can_manage"], false);
-        let admin = sign_in(&request, "admin@mail.com", "admin").await;
-        let (_, me) = get(&request, &admin, "/api/crm/me").await;
-        assert_eq!((me["can_manage"].as_bool(), me["roles"].clone()), (Some(true), json!(["admin", "user"])));
-        // every screen has something to show
-        for path in ["/api/crm/tasks", "/api/crm/products", "/api/crm/price-books", "/api/crm/documents/quotes", "/api/crm/documents", "/api/crm/support", "/api/crm/accounts", "/api/crm/automation", "/api/crm/team-hub/wiki"] {
-            let (status, list) = get(&request, &user, path).await;
-            assert!(status == 200 && list.as_array().is_some_and(|l| !l.is_empty()), "{path}");
+        std::env::set_var("DEPLOYMENT_ENV", "prod");
+        reload().await.expect_err("production is never seeded");
+        std::env::set_var("DEPLOYMENT_ENV", "local");
+        // the second run gives the same as the first
+        for _ in 0..2 {
+            reload().await.expect("the reload");
+            let iron = sign_in(&request, "iron-man@gmail.com", "pass").await;
+            let (_, leads) = get(&request, &iron, "/api/crm/leads").await;
+            assert_eq!(leads.as_array().map_or(0, Vec::len), 12);
+            let (_, page) = get(&request, &iron, "/api/crm/contacts/search?per_page=10").await;
+            assert_eq!((page["total_all"].as_i64(), page["items"].as_array().map(Vec::len)), (Some(40), Some(10)));
+            let (_, me) = get(&request, &iron, "/api/crm/me").await;
+            assert_eq!((me["can_manage"].as_bool(), me["handle"].as_str()), (Some(false), Some("iron-man")));
+            // every screen has something to show
+            for path in ["/api/crm/tasks", "/api/crm/products", "/api/crm/price-books", "/api/crm/documents/quotes", "/api/crm/documents", "/api/crm/support", "/api/crm/customers", "/api/crm/orders", "/api/crm/sellers", "/api/crm/automation", "/api/crm/team-hub/wiki"] {
+                let (status, list) = get(&request, &iron, path).await;
+                assert!(status == 200 && list.as_array().is_some_and(|l| !l.is_empty()), "{path}");
+            }
+            let (_, notes) = get(&request, &iron, "/api/crm/team-hub/notifications").await;
+            assert_eq!(notes.as_array().map(Vec::len), Some(2), "the owner was mentioned twice");
+            // who is in which workspace
+            for (person, want) in [("iron-man", json!([["Demo shop", "owner"]])), ("black-widow", json!([["Demo shop", "admin"]])), ("hulk", json!([["Demo shop", "member"]])), ("nikola-tesla", json!([["Demo shop", "member"], ["Wholesale", "admin"]])), ("doc-brown", json!([["Wholesale", "owner"]])), ("homer-simpson", json!([]))] {
+                let token = sign_in(&request, &format!("{person}@gmail.com"), "pass").await;
+                let (_, list) = get(&request, &token, "/api/crm/workspaces").await;
+                let got: Vec<Value> = list.as_array().expect("list").iter().map(|w| json!([w["name"], w["role"]])).collect();
+                assert_eq!(json!(got), want, "{person}");
+            }
         }
-        let (_, notes) = get(&request, &user, "/api/crm/team-hub/notifications").await;
-        assert!(notes.as_array().is_some_and(|n| !n.is_empty()), "the demo user was mentioned");
-        // running it again changes nothing
-        demo_users::ensure_all(&ctx).await.expect("again");
-        let (_, leads) = get(&request, &user, "/api/crm/leads").await;
-        assert_eq!(leads.as_array().map_or(0, Vec::len), count);
         std::env::remove_var("SEED_CONTACTS");
+        match deployment {
+            Some(v) => std::env::set_var("DEPLOYMENT_ENV", v),
+            None => std::env::remove_var("DEPLOYMENT_ENV"),
+        }
     })
     .await;
 }

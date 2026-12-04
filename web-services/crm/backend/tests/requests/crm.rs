@@ -4,7 +4,7 @@ use crm::app::App;
 use serde_json::{json, Value};
 use serial_test::serial;
 
-use super::helpers::{get, send, sign_up};
+use super::helpers::{get, send, sign_up_client};
 
 fn id(v: &Value) -> String {
     v["id"].as_str().expect("id").to_string()
@@ -25,7 +25,7 @@ fn err(v: &Value) -> &str {
 #[serial]
 async fn leads_stages_and_the_reason_of_a_closed_lead() {
     request::<App, _, _>(|request, ctx| async move {
-        let t = sign_up(&request, &ctx, "leads@example.com").await;
+        let t = sign_up_client(&request, &ctx, "leads@example.com").await;
         let lead = ok(&request, &t, "POST", "/api/crm/leads", Some(json!({ "name": " Ada ", "company": "Acme", "email": "ada@acme.test" })), 201).await;
         assert_eq!((lead["name"].as_str(), lead["status"].as_str(), lead["qualification_score"].as_i64(), lead["outcome_reason"].clone()), (Some("Ada"), Some("New"), Some(0), Value::Null));
         let path = format!("/api/crm/leads/{}", id(&lead));
@@ -63,7 +63,7 @@ async fn leads_stages_and_the_reason_of_a_closed_lead() {
 #[serial]
 async fn contacts_are_searched_sorted_and_paged() {
     request::<App, _, _>(|request, ctx| async move {
-        let t = sign_up(&request, &ctx, "contacts@example.com").await;
+        let t = sign_up_client(&request, &ctx, "contacts@example.com").await;
         for (name, company, title) in [("Grace Hopper", "Navy", "Admiral"), ("Ada Lovelace", "Engines", "CEO"), ("Alan Turing", "Bletchley", ""), ("Linus Torvalds", "Engines", "Fellow")] {
             let email = format!("{}@{}.test", name.to_lowercase().replace(' ', "."), company.to_lowercase());
             ok(&request, &t, "POST", "/api/crm/contacts", Some(json!({ "name": name, "email": email, "company": company, "title": title })), 201).await;
@@ -101,34 +101,34 @@ async fn contacts_are_searched_sorted_and_paged() {
 
 #[tokio::test]
 #[serial]
-async fn accounts_and_their_people() {
+async fn customers_and_their_people() {
     request::<App, _, _>(|request, ctx| async move {
-        let t = sign_up(&request, &ctx, "accounts@example.com").await;
-        assert_eq!(err(&ok(&request, &t, "POST", "/api/crm/accounts", Some(json!({ "name": " " })), 400).await), "Account name is required");
-        let a = ok(&request, &t, "POST", "/api/crm/accounts", Some(json!({ "name": " Globex ", "industry": " Manufacturing ", "phone": "+1 555" })), 201).await;
+        let t = sign_up_client(&request, &ctx, "customers@example.com").await;
+        assert_eq!(err(&ok(&request, &t, "POST", "/api/crm/customers", Some(json!({ "name": " " })), 400).await), "Customer name is required");
+        let a = ok(&request, &t, "POST", "/api/crm/customers", Some(json!({ "name": " Globex ", "industry": " Manufacturing ", "phone": "+1 555" })), 201).await;
         assert_eq!((a["name"].as_str(), a["industry"].as_str(), a["website"].as_str(), a["phone"].as_str()), (Some("Globex"), Some("Manufacturing"), Some(""), Some("+1 555")));
-        let path = format!("/api/crm/accounts/{}", id(&a));
-        let b = ok(&request, &t, "POST", "/api/crm/accounts", Some(json!({ "name": "Other" })), 201).await;
+        let path = format!("/api/crm/customers/{}", id(&a));
+        let b = ok(&request, &t, "POST", "/api/crm/customers", Some(json!({ "name": "Other" })), 201).await;
 
         assert_eq!(err(&ok(&request, &t, "POST", &format!("{path}/contacts"), Some(json!({ "name": "", "email": "a@b.co" })), 400).await), "Contact name is required");
         assert_eq!(err(&ok(&request, &t, "POST", &format!("{path}/contacts"), Some(json!({ "name": "Ada", "email": "nope" })), 400).await), "A valid email address is required");
         let p = ok(&request, &t, "POST", &format!("{path}/contacts"), Some(json!({ "name": " Ada ", "email": "ada@globex.test", "title": "CEO" })), 201).await;
-        assert_eq!((p["account_id"].as_str(), p["name"].as_str(), p["phone"].as_str()), (Some(id(&a).as_str()), Some("Ada"), Some("")));
+        assert_eq!((p["customer_id"].as_str(), p["name"].as_str(), p["phone"].as_str()), (Some(id(&a).as_str()), Some("Ada"), Some("")));
         assert_eq!(get(&request, &t, &format!("{path}/contacts")).await.1.as_array().map(Vec::len), Some(1));
-        assert_eq!(get(&request, &t, &format!("/api/crm/accounts/{}/contacts", id(&b))).await.1.as_array().map(Vec::len), Some(0), "people belong to one account");
-        // another account cannot delete them
-        assert_eq!(err(&ok(&request, &t, "DELETE", &format!("/api/crm/accounts/{}/contacts/{}", id(&b), id(&p)), None, 404).await), "Account contact not found");
+        assert_eq!(get(&request, &t, &format!("/api/crm/customers/{}/contacts", id(&b))).await.1.as_array().map(Vec::len), Some(0), "people belong to one customer");
+        // another customer cannot delete them
+        assert_eq!(err(&ok(&request, &t, "DELETE", &format!("/api/crm/customers/{}/contacts/{}", id(&b), id(&p)), None, 404).await), "Customer contact not found");
         ok(&request, &t, "DELETE", &format!("{path}/contacts/{}", id(&p)), None, 204).await;
 
         let u = ok(&request, &t, "PUT", &path, Some(json!({ "name": "Renamed", "industry": "Energy" })), 200).await;
         assert_eq!((u["name"].as_str(), u["industry"].as_str(), u["phone"].as_str()), (Some("Renamed"), Some("Energy"), Some("")));
-        // deleting an account takes its people with it
+        // deleting a customer takes its people with it
         ok(&request, &t, "POST", &format!("{path}/contacts"), Some(json!({ "name": "Bo", "email": "bo@globex.test" })), 201).await;
         ok(&request, &t, "DELETE", &path, None, 204).await;
-        assert_eq!(err(&ok(&request, &t, "GET", &path, None, 404).await), "Account not found");
-        assert_eq!(err(&ok(&request, &t, "GET", &format!("{path}/contacts"), None, 404).await), "Account not found");
+        assert_eq!(err(&ok(&request, &t, "GET", &path, None, 404).await), "Customer not found");
+        assert_eq!(err(&ok(&request, &t, "GET", &format!("{path}/contacts"), None, 404).await), "Customer not found");
         let (_, stats) = get(&request, &t, "/api/crm/stats").await;
-        assert_eq!(stats["collections"].as_array().and_then(|c| c.iter().find(|x| x["key"] == "account_contacts")).map(|x| x["count"].clone()), Some(json!(0)));
+        assert_eq!(stats["collections"].as_array().and_then(|c| c.iter().find(|x| x["key"] == "customers")).map(|x| x["count"].clone()), Some(json!(1)));
     })
     .await;
 }
@@ -137,7 +137,7 @@ async fn accounts_and_their_people() {
 #[serial]
 async fn tasks_timers_and_reminders() {
     request::<App, _, _>(|request, ctx| async move {
-        let t = sign_up(&request, &ctx, "tasks@example.com").await;
+        let t = sign_up_client(&request, &ctx, "tasks@example.com").await;
         assert_eq!(err(&ok(&request, &t, "POST", "/api/crm/tasks", Some(json!({ "title": " ", "priority": "low" })), 400).await), "Title is required");
         assert_eq!(err(&ok(&request, &t, "POST", "/api/crm/tasks", Some(json!({ "title": "x", "priority": "urgent" })), 400).await), "Priority must be one of: low, medium, high");
         assert_eq!(err(&ok(&request, &t, "POST", "/api/crm/tasks", Some(json!({ "title": "x", "priority": "low", "due_date": "tomorrow" })), 400).await), "Due date must be YYYY-MM-DD");
@@ -193,7 +193,7 @@ async fn tasks_timers_and_reminders() {
 #[serial]
 async fn products_and_price_books_with_the_quote_calculation() {
     request::<App, _, _>(|request, ctx| async move {
-        let t = sign_up(&request, &ctx, "catalog@example.com").await;
+        let t = sign_up_client(&request, &ctx, "catalog@example.com").await;
         let body = json!({ "name": " Mug ", "sku": " MUG-1 ", "description": " A mug ", "price": 12.5, "stock_status": "IN_STOCK" });
         let p = ok(&request, &t, "POST", "/api/crm/products", Some(body), 201).await;
         assert_eq!((p["name"].as_str(), p["sku"].as_str(), p["price"].as_f64(), p["stock_status"].as_str()), (Some("Mug"), Some("MUG-1"), Some(12.5), Some("in_stock")));
@@ -258,7 +258,7 @@ async fn products_and_price_books_with_the_quote_calculation() {
 #[serial]
 async fn quotes_and_documents() {
     request::<App, _, _>(|request, ctx| async move {
-        let t = sign_up(&request, &ctx, "quotes@example.com").await;
+        let t = sign_up_client(&request, &ctx, "quotes@example.com").await;
         let body = json!({ "customer_name": " Globex ", "customer_email": "buyer@globex.test", "currency": "eur", "line_items": [{ "description": " Setup ", "quantity": 2, "unit_price_minor": 1500 }, { "description": "Support", "quantity": 1, "unit_price_minor": 250 }], "valid_until": "30 days", "notes": "" });
         let q = ok(&request, &t, "POST", "/api/crm/documents/quotes", Some(body.clone()), 201).await;
         assert_eq!((q["currency"].as_str(), q["total_minor"].as_i64(), q["status"].as_str(), q["notes"].clone(), q["valid_until"].as_str()), (Some("EUR"), Some(3250), Some("Draft"), Value::Null, Some("30 days")));
@@ -313,7 +313,7 @@ async fn quotes_and_documents() {
 #[serial]
 async fn support_tickets() {
     request::<App, _, _>(|request, ctx| async move {
-        let t = sign_up(&request, &ctx, "support@example.com").await;
+        let t = sign_up_client(&request, &ctx, "support@example.com").await;
         assert_eq!(err(&ok(&request, &t, "POST", "/api/crm/support", Some(json!({ "title": "", "description": "d", "priority": "low" })), 400).await), "Title is required");
         assert_eq!(err(&ok(&request, &t, "POST", "/api/crm/support", Some(json!({ "title": "t", "description": " ", "priority": "low" })), 400).await), "Description is required");
         assert_eq!(err(&ok(&request, &t, "POST", "/api/crm/support", Some(json!({ "title": "x".repeat(121), "description": "d", "priority": "low" })), 400).await), "Title must be no longer than 120 characters");
@@ -336,7 +336,7 @@ async fn support_tickets() {
 #[serial]
 async fn automation_rules() {
     request::<App, _, _>(|request, ctx| async move {
-        let t = sign_up(&request, &ctx, "rules@example.com").await;
+        let t = sign_up_client(&request, &ctx, "rules@example.com").await;
         let rule = |name: &str, value: &str| json!({ "name": name, "condition": { "field": "qualification_score", "operator": "greater_than", "value": value }, "action": { "kind": "assign_owner", "value": " alex " } });
         let b = ok(&request, &t, "POST", "/api/crm/automation", Some(rule("beta rule", "80")), 201).await;
         let a = ok(&request, &t, "POST", "/api/crm/automation", Some(rule("Alpha rule", "50")), 201).await;
@@ -370,8 +370,10 @@ async fn automation_rules() {
 #[serial]
 async fn comments_mentions_notifications_and_the_wiki() {
     request::<App, _, _>(|request, ctx| async move {
-        let alex = sign_up(&request, &ctx, "alex@example.com").await;
-        let sam = sign_up(&request, &ctx, "sam@example.com").await;
+        let alex = sign_up_client(&request, &ctx, "alex@example.com").await;
+        // sam joins the workspace of alex through an invitation (the mentions and the inbox live in a workspace)
+        ok(&request, &alex, "POST", "/api/crm/team/invites", Some(json!({ "email": "sam@example.com" })), 201).await;
+        let sam = super::helpers::sign_up(&request, &ctx, "sam@example.com").await;
         let (_, me) = get(&request, &alex, "/api/crm/me").await;
         assert_eq!(me["handle"], "alex");
 
@@ -430,7 +432,7 @@ async fn comments_mentions_notifications_and_the_wiki() {
 #[serial]
 async fn analytics_overview_and_stats() {
     request::<App, _, _>(|request, ctx| async move {
-        let t = sign_up(&request, &ctx, "stats@example.com").await;
+        let t = sign_up_client(&request, &ctx, "stats@example.com").await;
         let empty = get(&request, &t, "/api/crm/overview").await.1;
         assert_eq!((empty["open_leads"].as_i64(), empty["contacts"].as_i64(), empty["recent_tasks"].clone()), (Some(0), Some(0), json!([])));
         for (name, status, reason) in [("A", "New", None), ("B", "New", None), ("C", "Qualified", None), ("D", "Won", Some("Signed"))] {

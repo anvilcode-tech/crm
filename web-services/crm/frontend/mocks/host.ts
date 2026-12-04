@@ -3,6 +3,7 @@
 import { app } from '../server/app'
 import { debugApi } from '../server/debug/api'
 import { bus, type TraceEvent } from '../server/debug/bus'
+import { ACCOUNTS } from '../server/db/people'
 import { store } from '../server/db/store'
 import { save } from '../server/persist'
 import { spec } from '../spec/app.spec'
@@ -24,10 +25,10 @@ export function installDebugHost(): void {
   const commands: Record<string, (args: any) => unknown> = {
     ...(debugApi as unknown as Record<string, (args: any) => unknown>),
     routes: () => app.routes.filter((r) => r.method !== 'ALL' && !r.path.includes('_debug')).map((r) => ({ method: r.method, path: r.path })),
-    /** The list of the users panel: the demo accounts of the seed first, then everybody who signed up; a text filters by name or e-mail. */
+    /** The list of the users panel: the accounts of the seed first, then everybody who signed up; a text filters by name or e-mail. */
     people: (a: { q?: string }) => {
       const q = (a?.q ?? '').toLowerCase().trim()
-      const demo = (u: { email: string }) => /^(user|admin)@mail\.com$/.test(u.email)
+      const demo = (u: { email: string }) => ACCOUNTS.some((a) => a.email === u.email)
       return store.tables.users
         .filter((u) => u.active && (!q || [u.name, u.email].some((t) => t.toLowerCase().includes(q))))
         .slice(0, 60)

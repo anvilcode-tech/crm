@@ -97,7 +97,8 @@ database:
   # (3 s, not loco's 500 ms: a debug build under cargo watch answers slower, and a request that waits too long here fails)
   connect_timeout: <%= get_env(name="DB_CONNECT_TIMEOUT", default="3000") %>
   # Set the idle duration before closing a connection.
-  idle_timeout: <%= get_env(name="DB_IDLE_TIMEOUT", default="500") %>
+  # (5 minutes, not loco's 500 ms: opening a connection to the local Postgres can take seconds, so a connection closed after half a second of quiet made almost every request reconnect)
+  idle_timeout: <%= get_env(name="DB_IDLE_TIMEOUT", default="300000") %>
   # Minimum number of connections for a pool.
   min_connections: <%= get_env(name="DB_MIN_CONNECTIONS", default="1") %>
   # Maximum number of connections for a pool.

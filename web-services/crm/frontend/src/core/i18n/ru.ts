@@ -1,6 +1,11 @@
 // The Russian texts of the cabinet, key = the English text (ported from the legacy Leptos dictionary; the texts of the new screens are added below).
 // A plural entry holds `one|few|many`. The check `pnpm missing-ru` lists the English texts of the code that have no entry here.
 export const RU_PORTED: Record<string, string> = {
+  // the seed tasks of the admin (packages/cargo/loco_admin/src/demo.rs)
+  'Seed: English data': 'Демо-данные: английские',
+  'Seed: Russian data': 'Демо-данные: русские',
+  'Deletes ALL data of the site (every user, administrators included) and loads the demo data: the 12 people of every service (<slug>@gmail.com / pass) and the administrator of APP_ADMIN_LOGIN (you stay signed in). Local and staging only.': 'Удаляет ВСЕ данные сайта (всех пользователей, включая администраторов) и загружает демо-данные: 12 человек, одинаковых во всех сервисах (<slug>@gmail.com / pass), и администратора APP_ADMIN_LOGIN (вы останетесь в системе). Только на локальном стенде и staging.',
+  'Delete ALL data of the site and load the demo data? This cannot be undone.': 'Удалить ВСЕ данные сайта и загрузить демо-данные? Это нельзя отменить.',
   "0 to 100.": "От 0 до 100.",
   "A condition value is required.": "Укажите значение условия.",
   "A live snapshot of the leads and tasks currently in your AnvilCode CRM. Counts only; no revenue estimates.": "Актуальный срез лидов и задач в вашей AnvilCode CRM. Только количество, без оценки выручки.",

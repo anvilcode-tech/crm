@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{# The contacts page (/contacts, CRM-7): the ways to reach the team and the demo-request form (POST /demo-request: the team's Telegram chat). Texts: site.ftl. #}
+{% block title %}{{ t(key="contacts-title", lang=lang) }}{% endblock title %}
+{% block description %}{{ t(key="contacts-lead", lang=lang) }}{% endblock description %}
+{% block seo %}
+<link rel="canonical" href="{{ site_url }}/contacts">
+{% endblock seo %}
+{% block content %}
+<section class="hero ruled hero--short">
+  <div class="container hero__inner">
+    <p class="eyebrow">{{ t(key="contacts-eyebrow", lang=lang) }}</p>
+    <h1>{{ t(key="contacts-heading", lang=lang) }}</h1>
+    <p class="lead">{{ t(key="contacts-lead", lang=lang) }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cells cells--3 contacts">
+      <div class="cell">
+        <div><p class="eyebrow">01</p><h3>{{ t(key="contacts-studio", lang=lang) }}</h3></div>
+        <p>{{ t(key="contacts-studio-text", lang=lang) }}</p>
+        <a class="cell__link" href="{{ studio_url }}" data-testid="contacts-studio">{{ studio_url | replace(from="https://", to="") }} →</a>
+      </div>
+      <div class="cell">
+        <div><p class="eyebrow">02</p><h3>{{ t(key="contacts-mail", lang=lang) }}</h3></div>
+        <p>{{ t(key="contacts-mail-text", lang=lang) }}</p>
+        <a class="cell__link" href="mailto:{{ email }}" data-testid="contacts-mail">{{ email }}</a>
+      </div>
+      <div class="cell">
+        <div><p class="eyebrow">03</p><h3>{{ t(key="contacts-code", lang=lang) }}</h3></div>
+        <p>{{ t(key="contacts-code-text", lang=lang) }}</p>
+        <a class="cell__link" href="{{ source_url }}/issues">github.com/anvilcode-tech/crm →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--soft" id="demo-request">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">{{ t(key="request-demo", lang=lang) }}</p>
+      <h2>{{ t(key="contacts-form-title", lang=lang) }}</h2>
+      <p class="section__lead">{{ t(key="contacts-form-lead", lang=lang) }}</p>
+    </div>
+    <form class="demo-form" hx-post="/demo-request" hx-target="#demo-status" hx-swap="innerHTML" method="post" action="/demo-request" data-testid="contacts-form">
+      <label for="demo-email">{{ t(key="work-email", lang=lang) }}</label>
+      <div class="demo-form__row">
+        <input id="demo-email" name="email" type="email" required autocomplete="email" placeholder="{{ t(key="email-placeholder", lang=lang) }}">
+        <button class="button" type="submit">{{ t(key="request-demo", lang=lang) }}</button>
+      </div>
+      <p id="demo-status" class="demo-form__status" role="status" aria-live="polite"></p>
+      <p class="demo-form__note">{{ t(key="contacts-form-note", lang=lang) }}</p>
+    </form>
+  </div>
+</section>
+
+{% include "partials/page_cta.html" %}
+{% endblock content %}

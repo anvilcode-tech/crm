@@ -1,10 +1,12 @@
 // Development tools in the page, only in `npm run dev`:
 //  * a dev icon (bottom right, a terminal window) that opens the dev panel docked at the bottom; the panel has its own hide icon in its top-right corner (it posts a message
 //    to this page) and its top edge can be dragged to change the height;
-//  * a stack of icons at the right middle: the users panel (a list of people, one click logs in as that person at once), the  panels open beside the stack, one at a time;
+//  * a stack of icons at the right middle: the users panel (the people of the cast, packages/jsr/cast; one click logs in as that person at once, in the prototype and on the local loco backend), the  panels open beside the stack, one at a time;
 //  * the review comments are the panel of the ai-comments backend (vite.config.ts): setup, add (Ctrl+C) and the board at the bottom right; the agent of the machine
 //    works the sent comments through the /mcp of the backend (see ai-comments/README.md).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { avatarOf, CAST, emailOf, PASSWORD } from '@lab/cast'
+import { setToken } from '../api'
 import { apiMode, switchApiMode } from '../mode'
 
 const svg = (children: ReactNode, size = 18) => (
@@ -35,10 +37,17 @@ const remember = (key: string, value: string) => {
 }
 
 export function DevTools() {
+  useEffect(() => {
+    if (import.meta.env.DEV) document.documentElement.dataset.apiMode = apiMode()
+  }, [])
   if (!import.meta.env.DEV) return null
+  // stage mode (the cabinet talks to the loco backend): the page is the real service, so the bottom buttons go away: the dev panel icon (the terminal) is
+  // not drawn, and data-api-mode="stage" on <html> hides the round "run all tests" button of the in-page test runner (prototypes/debug-panel/extension/suite.js);
+  // the mode switch at the right stays, to go back to proto
+  const stage = apiMode() === 'stage'
   return (
     <>
-      <DebugDock />
+      {!stage && <DebugDock />}
       <DevPanels />
       </>
   )
@@ -46,7 +55,6 @@ export function DevTools() {
 
 // --- the stack of icons and the panel beside it ---------------------------------------------------------------------------------------------
 function DevPanels() {
-  const mode = apiMode()
   const [users, setUsers] = useState(() => remembered('crm.devusers', '0') === '1') // hidden until asked for: it must not cover the page in the tests
   const  showUsers = (v: boolean) => {
     setUsers(v)
@@ -56,11 +64,11 @@ function DevPanels() {
     <>
       <div className="dev-tabs" data-feedback>
         <ModeSwitch />
-        {mode === 'proto' && <button className="dev-tab" data-testid="dev-users-show" title="Log in as…" aria-label="Show the users panel" aria-pressed={users} onClick={() => showUsers(!users)}>
+        {<button className="dev-tab" data-testid="dev-users-show" title="Log in as…" aria-label="Show the users panel" aria-pressed={users} onClick={() => showUsers(!users)}>
           <UsersIcon />
         </button>}
         </div>
-      {users && mode === 'proto' && <DevUsers onHide={() => showUsers(false)} />}
+      {users && <DevUsers onHide={() => showUsers(false)} />}
     </>
   )
 }
@@ -126,17 +134,24 @@ interface Person {
   demo: boolean // one of the accounts and people of the real seed (the rest is the crowd)
 }
 
+/** The people of the cast as the panel lists them on the loco backend, which has no host to ask: everybody signs in with the same password. */
+const castPeople = (q: string): Person[] =>
+  CAST.map((p) => ({ id: p.slug, name: p.name[0], email: emailOf(p.slug), profession: p.role[0], demo: true })).filter((p) => `${p.name} ${p.email} ${p.profession}`.toLowerCase().includes(q.trim().toLowerCase()))
+const slugOfEmail = (email: string) => CAST.find((p) => emailOf(p.slug) === email)?.slug
+
 function DevUsers({ onHide }: { onHide: () => void }) {
   const open = true
   const [q, setQ] = useState('')
   const [people, setPeople] = useState<Person[]>([])
   const [current, setCurrent] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
 
   useEffect(() => {
     if (!open) return
     let stale = false
     const t = setTimeout(async () => {
+      if (apiMode() === 'stage') return setPeople(castPeople(q))
       const h = host()
       if (!h) return
       const [list, session] = await Promise.all([h.call('people', { q }), h.call('session')])
@@ -154,20 +169,25 @@ function DevUsers({ onHide }: { onHide: () => void }) {
     if (busy) return
     setBusy(true)
     try {
-      await host()!.call('loginAs', { userId: p.id }) // the token goes to localStorage
+      if (apiMode() === 'stage') {
+        const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: p.email, password: PASSWORD }) })
+        if (!res.ok) return setFailed(`${p.name} cannot sign in. Reload the demo data: /app/admin, Tasks, "Seed".`)
+        setToken(((await res.json()) as { token: string }).token)
+      } else await host()!.call('loginAs', { userId: p.id }) // the token goes to localStorage
       setCurrent(p.id)
       // a fresh load of the cabinet: nothing the last person saw is left (also when the page is the cabinet already, where a navigation would change nothing)
-      window.location.assign('/app/dashboard/tasks')
+      window.location.assign('/app')
     } finally {
       setBusy(false)
     }
   }
 
-  const demo = people.filter((p) => p.demo)
-  const rest = people.filter((p) => !p.demo)
+  const known = (p: Person) => p.demo || !!slugOfEmail(p.email)
+  const demo = people.filter(known)
+  const rest = people.filter((p) => !known(p))
   const row = (p: Person) => (
     <button key={p.id} className={'dev-person' + (p.id === current ? ' on' : '')} data-testid="dev-person" data-email={p.email} disabled={busy} onClick={() => void enter(p)}>
-      <span className="dev-avatar">{p.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span>
+      <span className="dev-avatar">{slugOfEmail(p.email) ? <img src={avatarOf(slugOfEmail(p.email)!) ?? ''} alt="" style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /> : p.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span>
       <span className="dev-text">
         <span className="dev-name">{p.name}</span>
         <span className="dev-sub">{p.profession || p.email}</span>
@@ -187,9 +207,10 @@ function DevUsers({ onHide }: { onHide: () => void }) {
       </header>
       <input data-testid="dev-users-search" placeholder="Find a person" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="dev-list">
-        {demo.length > 0 && <div className="dev-group">Demo accounts</div>}
+        {failed && <div className="dev-empty" data-testid="dev-users-failed">{failed}</div>}
+        {demo.length > 0 && <div className="dev-group">People</div>}
         {demo.map(row)}
-        {rest.length > 0 && <div className="dev-group">{q ? 'People' : 'The crowd'}</div>}
+        {rest.length > 0 && <div className="dev-group">Others</div>}
         {rest.map(row)}
         {people.length === 0 && <div className="dev-empty">Nobody found.</div>}
       </div>

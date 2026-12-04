@@ -68,6 +68,11 @@ async fn register(
     if params.name.trim().is_empty() {
         return Ok(ApiError::invalid("Fill in the “{what}” field.").into_response());
     }
+    match crate::services::workspaces::may_sign_up(&ctx.db, &params.email).await {
+        Ok(true) => {}
+        Ok(false) => return Ok(ApiError::new(axum::http::StatusCode::FORBIDDEN, "Only invited people can sign up here. Ask for an invitation.").into_response()),
+        Err(e) => return Ok(e.into_response()),
+    }
     let res = users::Model::create_with_password(&ctx.db, &params).await;
 
     let user = match res {

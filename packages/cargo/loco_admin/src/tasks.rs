@@ -720,9 +720,9 @@ fn register_builtin(e: &Engine) {
         name: "email.send".into(),
         title: "Send a test letter".into(),
         category: Some("Mail".into()),
-        description: "Sends a test letter to admin@mail.com through the mailer of the app (in the dev stack it lands in Mailpit).".into(),
+        description: "Sends a test letter to test@example.com through the mailer of the app (in the dev stack it lands in Mailpit).".into(),
         confirm: String::new(),
         dangerous: false,
-        payload: json!({ "to": "admin@mail.com", "subject": "A test letter from the admin", "body": "This letter was sent by the system task `email.send`." }),
+        payload: json!({ "to": "test@example.com", "subject": "A test letter from the admin", "body": "This letter was sent by the system task `email.send`." }),
     });
 }

@@ -29,7 +29,12 @@ export interface RowsQuery {
 
 /** foreign keys of the prototype: table -> field -> the table it points to */
 export const RELATIONS: Record<string, Record<string, { table: string; nullable?: boolean }>> = {
-  account_contacts: { account_id: { table: 'accounts' } },
+  workspaces: { organization_id: { table: 'organizations' } },
+  workspace_members: { workspace_id: { table: 'workspaces' }, user_id: { table: 'users' } },
+  workspace_invites: { workspace_id: { table: 'workspaces' } },
+  customer_contacts: { customer_id: { table: 'customers' } },
+  orders: { customer_id: { table: 'customers', nullable: true }, seller_id: { table: 'sellers', nullable: true } },
+  finance_entries: { order_id: { table: 'orders', nullable: true } },
   time_entries: { task_id: { table: 'tasks' } },
   reminders: { task_id: { table: 'tasks' } },
   documents: { quote_id: { table: 'quotes', nullable: true } },

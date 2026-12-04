@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 pub struct Model {
     #[sea_orm(primary_key)]
     pub id: i64,
+    pub workspace_id: i64,
     pub title: String,
     pub summary: String,
     #[sea_orm(column_type = "Text")]

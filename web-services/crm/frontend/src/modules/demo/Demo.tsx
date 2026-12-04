@@ -6,11 +6,11 @@ import { api, getToken, setToken } from '../../core/api'
 import { getLang, tr } from '../../core/i18n'
 import { isDemo, leaveDemo, PROTO_AVAILABLE } from '../../core/mode'
 
-/** The demo user of the prototype's data (server/db/seed.ts `DEMO`); not imported, so the real /app bundle carries no seed. */
+/** The demo user of the demo's data (server/db/people.ts `theDemo`); not imported, so the real /app bundle carries no seed. */
 const DEMO = { email: 'user@mail.com', password: 'pass' }
 
-/** The public address of the source code; empty until the repository is published, then the banner shows the link. */
-export const REPO_URL = ''
+/** The public address of the source code (CRM-1), shown on the banner of the demo. */
+export const REPO_URL = 'https://github.com/anvilcode-tech/crm'
 /** The page of the service that sells this CRM, on the domain of the language (anvilcode.ru Russian, anvilcode.tech English). */
 export const orderUrl = () => (getLang() === 'ru' ? 'https://anvilcode.ru/crm' : 'https://anvilcode.tech/crm')
 

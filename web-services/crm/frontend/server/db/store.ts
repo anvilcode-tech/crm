@@ -1,6 +1,6 @@
 // The data: plain arrays in memory, a snapshot to keep it across a reload, a reset that re-seeds.
 import { newAdminSession, type AdminSessionRow, type AdminTables, type PermissionRow, type RoleRow, type TaskRow } from '@lab/admin-server'
-import type { Account, AccountContact, AutomationRule, Comment, Contact, CrmDocument, Lead, Notification, PriceBook, Product, Quote, Reminder, Task, Ticket, TimeEntry, WikiArticle } from '../../shared/schemas'
+import type { AutomationRule, Comment, Contact, CrmDocument, Customer, CustomerContact, Delivery, FinanceEntry, FormRequest, Lead, RuleRun, Webhook, Notification, Order, PriceBook, Product, Project, ProjectFeature, WorkspaceRole, Quote, Reminder, Seller, Task, Ticket, TimeEntry, WikiArticle } from '../../shared/schemas'
 
 export interface UserRow {
   id: string
@@ -39,6 +39,84 @@ export interface Mail {
   error?: string
 }
 
+// --- the SaaS isolation: organizations, workspaces, their members and invitations (backend/src/services/workspaces.rs) ---------------------------
+export interface OrganizationRow {
+  id: string
+  name: string
+  /** the person who made it with their first workspace (null when that account is gone) */
+  owner_id: string | null
+  created_at: string
+}
+export interface WorkspaceRow {
+  id: string
+  organization_id: string
+  name: string
+  description: string
+  currency: string
+  created_at: string
+}
+export interface MemberRow {
+  id: string
+  workspace_id: string
+  user_id: string
+  role: WorkspaceRole
+  created_at: string
+  /** CRM-10 (people) */
+  position_id: string | null
+  salary_minor: number
+  hours_per_month: number
+}
+export interface DepartmentRow {
+  id: string
+  workspace_id: string
+  name: string
+  created_at: string
+}
+export interface PositionRow {
+  id: string
+  workspace_id: string
+  department_id: string
+  name: string
+  default_salary_minor: number
+  created_at: string
+}
+export interface InviteRow {
+  id: string
+  workspace_id: string
+  /** lower case */
+  email: string
+  role: WorkspaceRole
+  invited_by: string | null
+  created_at: string
+}
+
+/** A CRM record: every one belongs to a workspace (the answers of the routes leave the field out, like the backend). */
+export type Scoped<T> = T & { workspace_id: string }
+/** A seller as kept: the order count, revenue and commission are computed for each answer. */
+export type SellerRow = Omit<Seller, 'orders' | 'revenue_minor' | 'commission_minor'>
+/** An order as kept: the names of the customer and the seller are looked up for each answer. */
+export type OrderRow = Omit<Order, 'customer_name' | 'seller_name'>
+
+/** A project as kept: the name of the customer and the counts of the roadmap are looked up for each answer. */
+export type ProjectRow = Omit<Project, 'customer_name' | 'features' | 'released'>
+
+/** The history of the leads (`crm_events` of the backend). */
+export interface LeadEvent {
+  id: string
+  created_at: string
+  kind: 'lead.created' | 'lead.stage_changed' | 'lead.updated'
+  lead_id: string
+  before: Lead | null
+  after: Lead
+}
+/** The settings of the integrations of a workspace: one row. */
+export interface IntegrationRow {
+  id: string
+  form_key: string
+  telegram_bot: string
+  telegram_chat: string
+}
+
 export interface Tables {
   users: UserRow[]
   sessions: SessionRow[]
@@ -47,34 +125,61 @@ export interface Tables {
   permissions: PermissionRow[]
   /** the system tasks of the admin (`tasks` is the CRM's own table) */
   system_tasks: TaskRow[]
-  // the CRM collections (one shared workspace)
-  leads: Lead[]
-  contacts: Contact[]
-  accounts: Account[]
-  account_contacts: AccountContact[]
-  tasks: Task[]
-  time_entries: TimeEntry[]
-  reminders: Reminder[]
-  products: Product[]
-  price_books: PriceBook[]
-  quotes: Quote[]
-  documents: CrmDocument[]
-  tickets: Ticket[]
-  rules: AutomationRule[]
-  comments: Comment[]
-  notifications: Notification[]
-  articles: WikiArticle[]
+  // the tenants
+  organizations: OrganizationRow[]
+  workspaces: WorkspaceRow[]
+  workspace_members: MemberRow[]
+  workspace_invites: InviteRow[]
+  departments: DepartmentRow[]
+  positions: PositionRow[]
+  // the CRM collections: every row has the `workspace_id` of its workspace
+  leads: Scoped<Lead>[]
+  contacts: Scoped<Contact>[]
+  customers: Scoped<Customer>[]
+  customer_contacts: Scoped<CustomerContact>[]
+  sellers: Scoped<SellerRow>[]
+  orders: Scoped<OrderRow>[]
+  finance_entries: Scoped<FinanceEntry>[]
+  tasks: Scoped<Task>[]
+  time_entries: Scoped<TimeEntry>[]
+  reminders: Scoped<Reminder>[]
+  products: Scoped<Product>[]
+  price_books: Scoped<PriceBook>[]
+  quotes: Scoped<Quote>[]
+  documents: Scoped<CrmDocument>[]
+  tickets: Scoped<Ticket>[]
+  rules: Scoped<AutomationRule>[]
+  comments: Scoped<Comment>[]
+  notifications: Scoped<Notification>[]
+  articles: Scoped<WikiArticle>[]
+  projects: Scoped<ProjectRow>[]
+  project_features: Scoped<ProjectFeature>[]
+  // the automation and the integrations
+  lead_events: Scoped<LeadEvent>[]
+  rule_runs: Scoped<Omit<RuleRun, 'rule_name' | 'lead_exists'>>[]
+  integrations: Scoped<IntegrationRow>[]
+  form_requests: Scoped<Omit<FormRequest, 'lead_exists'>>[]
+  webhooks: Scoped<Webhook>[]
+  deliveries: Scoped<Delivery>[]
 }
 export type TableName = keyof Tables
-/** The CRM collections: the ones with a string `id` the generic helpers of the repo work on. */
-export type CrmTable = Exclude<TableName, 'users' | 'sessions' | 'tokens' | 'roles' | 'permissions' | 'system_tasks'>
+/** The tables of the tenants (organizations, workspaces, members, invitations) and of the people of a workspace (departments, positions). */
+export const TENANT_TABLES = ['organizations', 'workspaces', 'workspace_members', 'workspace_invites', 'departments', 'positions'] as const
+export type TenantTable = (typeof TENANT_TABLES)[number]
+/** The CRM collections: the ones with a string `id` and a `workspace_id` the generic helpers of the repo work on. */
+export type CrmTable = Exclude<TableName, 'users' | 'sessions' | 'tokens' | 'roles' | 'permissions' | 'system_tasks' | TenantTable>
 
-export const CRM_TABLES: CrmTable[] = ['leads', 'contacts', 'accounts', 'account_contacts', 'tasks', 'time_entries', 'reminders', 'products', 'price_books', 'quotes', 'documents', 'tickets', 'rules', 'comments', 'notifications', 'articles']
-export const TABLES: TableName[] = ['users', 'sessions', 'tokens', 'roles', 'permissions', 'system_tasks', ...CRM_TABLES]
+export const CRM_TABLES: CrmTable[] = [
+  'leads', 'contacts', 'customers', 'customer_contacts', 'sellers', 'orders', 'finance_entries', 'tasks', 'time_entries', 'reminders', 'products', 'price_books', 'quotes', 'documents', 'tickets', 'rules', 'comments', 'notifications', 'articles', 'projects', 'project_features',
+  'lead_events', 'rule_runs', 'integrations', 'form_requests', 'webhooks', 'deliveries',
+]
+export const TABLES: TableName[] = ['users', 'sessions', 'tokens', 'roles', 'permissions', 'system_tasks', ...TENANT_TABLES, ...CRM_TABLES]
 
 const empty = (): Tables => ({
   users: [], sessions: [], tokens: [], roles: [], permissions: [], system_tasks: [],
-  leads: [], contacts: [], accounts: [], account_contacts: [], tasks: [], time_entries: [], reminders: [], products: [], price_books: [], quotes: [], documents: [], tickets: [], rules: [], comments: [], notifications: [], articles: [],
+  organizations: [], workspaces: [], workspace_members: [], workspace_invites: [], departments: [], positions: [],
+  leads: [], contacts: [], customers: [], customer_contacts: [], sellers: [], orders: [], finance_entries: [], tasks: [], time_entries: [], reminders: [], products: [], price_books: [], quotes: [], documents: [], tickets: [], rules: [], comments: [], notifications: [], articles: [], projects: [], project_features: [],
+  lead_events: [], rule_runs: [], integrations: [], form_requests: [], webhooks: [], deliveries: [],
 })
 
 export const store: { tables: Tables; mails: Mail[]; counters: Record<string, number> } = {

@@ -70,15 +70,18 @@ impl Hooks for App {
     async fn initializers(ctx: &AppContext) -> Result<Vec<Box<dyn Initializer>>> {
         // the `start` command builds the app with `create_app` and does not call `boot`, so the check of the secret is also made here, before anything is served
         check_jwt_secret(&ctx.environment, &ctx.config)?;
-        Ok(vec![Box::new(initializers::view_engine::ViewEngineInitializer), Box::new(initializers::owner::OwnerInitializer), Box::new(initializers::demo_users::DemoUsersInitializer), Box::new(loco_admin::AdminInitializer), Box::new(observability::loco::ObservabilityInitializer)])
+        Ok(vec![Box::new(initializers::view_engine::ViewEngineInitializer), Box::new(initializers::owner::OwnerInitializer), Box::new(initializers::demo_data::DemoDataInitializer), Box::new(initializers::automation::AutomationInitializer), Box::new(loco_admin::AdminInitializer), Box::new(observability::loco::ObservabilityInitializer)])
     }
 
     fn routes(_ctx: &AppContext) -> AppRoutes {
+        // the two seed tasks of every service on the Tasks page of the admin (web-services/CLAUDE.md, the RULE)
+        loco_admin::demo::register_seed_tasks("AnvilCode CRM", crate::seed::WIPE, crate::seed::load);
         AppRoutes::with_default_routes() // controller routes below
             .add_route(controllers::auth::routes())
             .add_route(controllers::health::routes())
             .add_route(loco_admin::routes())
             .add_route(controllers::crm::routes())
+            .add_route(controllers::integrations::routes())
             .add_route(controllers::pages::routes())
     }
     async fn connect_workers(_ctx: &AppContext, _queue: &Queue) -> Result<()> {
@@ -88,10 +91,12 @@ impl Hooks for App {
     fn register_tasks(_tasks: &mut Tasks) {}
     async fn truncate(ctx: &AppContext) -> Result<()> {
         use sea_orm::ConnectionTrait;
-        ctx.db.execute_unprepared("TRUNCATE users, leads, contacts, accounts, tasks, products, price_books, quotes, support_tickets, automation_rules, comments, wiki_articles RESTART IDENTITY CASCADE").await?; // the rest follows the foreign keys
+        ctx.db.execute_unprepared(crate::seed::WIPE).await?;
+        ctx.db.execute_unprepared("TRUNCATE users RESTART IDENTITY CASCADE").await?;
         Ok(())
     }
+    /// `cargo loco db seed`: what the seed tasks of the admin do (local and staging only, it refuses elsewhere; `SEED_LANG=ru` for the Russian names).
     async fn seed(ctx: &AppContext, _base: &Path) -> Result<()> {
-        crate::seed::run(ctx).await
+        loco_admin::demo::reload(ctx, loco_admin::demo::seed_russian(), crate::seed::WIPE, crate::seed::load).await.map_err(|e| loco_rs::Error::string(&e))
     }
 }

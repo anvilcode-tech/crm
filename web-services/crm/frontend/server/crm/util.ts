@@ -10,7 +10,7 @@ export type C = Context<Env>
 export const me = (c: C): UserRow => c.var.user!
 
 /** An English text as the error of the answer (the client translates it). */
-export const fail = (c: C, status: 400 | 404 | 409 | 422, error: string) => c.json({ error }, status)
+export const fail = (c: C, status: 400 | 403 | 404 | 409 | 422, error: string) => c.json({ error }, status)
 export const notFound = (c: C, what: string) => fail(c, 404, `${what} not found`)
 export const unreadable = (c: C) => fail(c, 422, 'invalid body')
 /** A body that cannot be read (garbage, a missing key, a wrong type) is a 422 `invalid body`, like the loco backend. */
@@ -52,5 +52,6 @@ export const isYmd = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isN
 /** An id the way the legacy services made them: a random UUID, here only for the quote numbers. */
 export const uuid = () => globalThis.crypto.randomUUID()
 export const handle = (c: C) => handleOf(me(c))
+export const nowIso = () => new Date().toISOString()
 export const nowSeconds = () => Math.floor(Date.now() / 1000)
 export const isUint = (n: number) => Number.isInteger(n) && n >= 0

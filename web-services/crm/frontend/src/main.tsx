@@ -12,6 +12,7 @@ import { router } from './router'
 import './styles/fonts.css'
 import './styles/ui-kit.css'
 import './styles/crm.css'
+import './styles/brand.css'
 import '@lab/ui/date-picker.css' // the Date field and the Calendar of the shared UI (../ui)
 import './core/dev/dev.css'
 import '@lab/admin/admin.css'

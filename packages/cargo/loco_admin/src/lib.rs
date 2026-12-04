@@ -11,6 +11,7 @@
 pub mod auth;
 pub mod catalog;
 pub mod cron;
+pub mod demo;
 pub mod error;
 pub mod hooks;
 pub mod mail;

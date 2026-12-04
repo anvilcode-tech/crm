@@ -3,7 +3,7 @@
 //! rule-id order; a unit can be consumed by at most one rule. Percentage discounts are rounded down to the nearest hundredth after aggregating all occurrences of the rule.
 use std::collections::{BTreeMap, BTreeSet};
 
-use sea_orm::{ActiveModelTrait, DatabaseConnection, EntityTrait, IntoActiveModel, QueryOrder, Set};
+use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, IntoActiveModel, QueryFilter, QueryOrder, Set};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -105,26 +105,26 @@ fn view(m: &price_books::Model) -> Value {
     json!({ "id": b.id, "name": b.name, "currency": b.currency, "entries": b.entries, "bundles": b.bundles })
 }
 
-async fn find(db: &DatabaseConnection, id: &str) -> ApiResult<price_books::Model> {
-    price_books::Entity::find_by_id(id_of(id, WHAT)?).one(db).await?.ok_or_else(|| ApiError::missing(WHAT))
+async fn find(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<price_books::Model> {
+    price_books::Entity::find_by_id(id_of(id, WHAT)?).one(db).await?.filter(|r| r.workspace_id == pid).ok_or_else(|| ApiError::missing(WHAT))
 }
 
-pub async fn list(db: &DatabaseConnection) -> ApiResult<Vec<Value>> {
-    Ok(price_books::Entity::find().order_by_asc(price_books::Column::Id).all(db).await?.iter().map(view).collect())
+pub async fn list(db: &DatabaseConnection, pid: i64) -> ApiResult<Vec<Value>> {
+    Ok(price_books::Entity::find().filter(price_books::Column::WorkspaceId.eq(pid)).order_by_asc(price_books::Column::Id).all(db).await?.iter().map(view).collect())
 }
 
-pub async fn get(db: &DatabaseConnection, id: &str) -> ApiResult<Value> {
-    Ok(view(&find(db, id).await?))
+pub async fn get(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<Value> {
+    Ok(view(&find(db, pid, id).await?))
 }
 
-pub async fn create(db: &DatabaseConnection, input: Input) -> ApiResult<Value> {
+pub async fn create(db: &DatabaseConnection, pid: i64, input: Input) -> ApiResult<Value> {
     let b = validate_and_build(input).map_err(ApiError::bad_request)?;
-    let row = price_books::ActiveModel { name: Set(b.name), currency: Set(b.currency), entries: Set(json!(b.entries)), bundles: Set(json!(b.bundles)), ..Default::default() }.insert(db).await?;
+    let row = price_books::ActiveModel { workspace_id: Set(pid), name: Set(b.name), currency: Set(b.currency), entries: Set(json!(b.entries)), bundles: Set(json!(b.bundles)), ..Default::default() }.insert(db).await?;
     Ok(view(&row))
 }
 
-pub async fn update(db: &DatabaseConnection, id: &str, input: Input) -> ApiResult<Value> {
-    let row = find(db, id).await?;
+pub async fn update(db: &DatabaseConnection, pid: i64, id: &str, input: Input) -> ApiResult<Value> {
+    let row = find(db, pid, id).await?;
     let b = validate_and_build(input).map_err(ApiError::bad_request)?;
     let mut am = row.into_active_model();
     am.name = Set(b.name);
@@ -135,14 +135,14 @@ pub async fn update(db: &DatabaseConnection, id: &str, input: Input) -> ApiResul
     Ok(view(&am.update(db).await?))
 }
 
-pub async fn delete(db: &DatabaseConnection, id: &str) -> ApiResult<()> {
-    let row = find(db, id).await?;
+pub async fn delete(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<()> {
+    let row = find(db, pid, id).await?;
     price_books::Entity::delete_by_id(row.id).exec(db).await?;
     Ok(())
 }
 
-pub async fn quote(db: &DatabaseConnection, id: &str, request: QuoteRequest) -> ApiResult<PriceQuote> {
-    let book = to_book(&find(db, id).await?);
+pub async fn quote(db: &DatabaseConnection, pid: i64, id: &str, request: QuoteRequest) -> ApiResult<PriceQuote> {
+    let book = to_book(&find(db, pid, id).await?);
     let mut quantities = BTreeMap::new();
     for (product_id, q) in request.quantities {
         if q <= 0 {

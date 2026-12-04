@@ -8,14 +8,17 @@ import { Forgot, LOCALES, Login, MIN_PASSWORD, RegisterBody, ResetBody, UpdatePr
 import { deviceLabel } from '@lab/admin-server'
 import { admin } from './admin'
 import { crm } from './crm'
+import { hooks } from './crm/integrations'
 import { createRepo, type Repo } from './db/repo'
 import type { UserRow } from './db/store'
+import type { Scope } from './crm/workspaces'
 import { bus, sleep, type Ctx } from './debug/bus'
 import { matchRules } from './debug/rules'
 import { createMailer, MailError, type Mailer } from './mail'
 
 type Step = <T>(name: string, fn: () => T | Promise<T>) => Promise<T>
-export type Env = { Variables: { repo: Repo; mailer: Mailer; ctx: Ctx; step: Step; user: UserRow | null } }
+/** `scope`: the workspace of a CRM data route and the person's role in it (server/crm/workspaces.ts); the `repo` of such a route sees only that workspace. */
+export type Env = { Variables: { repo: Repo; mailer: Mailer; ctx: Ctx; step: Step; user: UserRow | null; scope: Scope | null } }
 type C = Context<Env>
 
 const SECRET = /"(password|passwordHash|passwordConfirm)":"[^"]*"/g
@@ -31,6 +34,7 @@ app.use('*', async (c, next) => {
   c.set('repo', createRepo(ctx))
   c.set('mailer', createMailer(ctx))
   c.set('user', null)
+  c.set('scope', null)
   const step: Step = async (name, fn) => {
     const s0 = performance.now()
     const out = await fn()
@@ -209,6 +213,7 @@ app.get('/auth/current', (c) => {
 
 // --- the CRM: /api/crm/* (server/crm), every route needs a session -----------------------------------------------------------------------
 app.route('/crm', crm)
+app.route('/hooks', hooks) // the site forms: no session
 
 // the debug facade over HTTP (Playwright): /api/_debug/...
 import { debugRoutes } from './debug/routes'

@@ -87,3 +87,65 @@
 /* the public demo: a strip on top of every page (src/modules/demo) */
 .crm-demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius, 8px); border: 1px solid var(--border); background: var(--muted); font-size: 14px; }
 .crm-demo-links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* the roadmap of a project */
+.roadmap-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.roadmap-view { display: block; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); color: var(--foreground); font-size: 13px; line-height: 1.35; text-decoration: none; }
+.roadmap-view b { display: block; margin-bottom: 4px; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.roadmap-view:hover { background: var(--accent); }
+.roadmap-view[data-on] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.roadmap-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; font-size: 14px; }
+.roadmap-table { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); overflow: hidden; }
+.roadmap-cols { display: grid; grid-template-columns: minmax(0, 1fr) 112px 120px 112px 112px; gap: 12px; align-items: center; padding: 10px 16px; }
+.roadmap-head { font-size: 12px; color: var(--muted-foreground); }
+/* half of a roadmap can be missing: a quiet red, not the one of a button */
+.crm-cabinet .roadmap-table .ui-badge-destructive, .crm-cabinet .roadmap-notes .ui-badge-destructive { background: color-mix(in srgb, var(--destructive) 14%, var(--card)); color: color-mix(in srgb, var(--destructive) 72%, var(--foreground)); }
+.roadmap-group { display: flex; align-items: baseline; gap: 10px; padding: 20px 16px 8px; border-top: 1px solid var(--border); }
+.roadmap-group h2 { font-size: 16px; font-weight: 700; }
+.roadmap-row { border-top: 1px solid var(--border); }
+.roadmap-row > summary { cursor: pointer; list-style: none; font-size: 14px; }
+.roadmap-row > summary::-webkit-details-marker { display: none; }
+.roadmap-row > summary:hover, .roadmap-row[open] { background: var(--muted); }
+.roadmap-row > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.roadmap-name { display: flex; align-items: baseline; gap: 8px; font-weight: 600; }
+.roadmap-name svg { flex: none; align-self: center; color: var(--muted-foreground); transition: transform .12s; }
+.roadmap-row[open] .roadmap-name svg { transform: rotate(90deg); }
+.roadmap-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.roadmap-cell small { font-size: 11px; color: var(--muted-foreground); }
+.roadmap-cell-label { display: none; font-size: 11px; color: var(--muted-foreground); }
+.roadmap-more { display: grid; justify-items: start; gap: 6px; max-width: 800px; padding: 2px 16px 18px 38px; font-size: 14px; }
+.roadmap-more h3 { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+.roadmap-more ul { margin: 0; padding-left: 18px; list-style: disc; }
+.roadmap-more code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+.roadmap-more .ui-button { margin-top: 10px; }
+.roadmap-empty { padding: 32px 16px; border-top: 1px solid var(--border); }
+.roadmap-notes { max-width: 800px; margin-top: 32px; font-size: 14px; }
+.roadmap-notes h2 { font-size: 16px; font-weight: 700; }
+.roadmap-notes ol { margin: 10px 0 0; padding-left: 26px; list-style: decimal; }
+.roadmap-notes li { margin: 5px 0; }
+.roadmap-notes dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; align-items: baseline; margin: 10px 0 0; }
+.roadmap-notes dd { margin: 0; color: var(--muted-foreground); }
+.roadmap-pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 16px; }
+@media (max-width: 900px) {
+  .roadmap-views { grid-template-columns: 1fr 1fr; }
+  .roadmap-head { display: none; }
+  .roadmap-row > summary { grid-template-columns: 1fr 1fr; align-items: start; }
+  .roadmap-name { grid-column: 1 / -1; }
+  .roadmap-cell-label { display: block; }
+  .roadmap-more { padding-left: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .roadmap-name svg { transition: none; } }
+
+/* Automation, Integrations, Import and export: a log (badge, text, time), a field with a Copy button, a column of check boxes */
+.crm-log { list-style: none; margin: 0; padding: 0; }
+.crm-settings .ui-card-content > * + * { margin-top: 16px; }
+.crm-settings .ui-form-actions { flex-wrap: wrap; }
+.crm-log > li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.crm-log > li:first-child { border-top: 0; }
+.crm-log-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.crm-log-actions { display: flex; gap: 8px; }
+[data-testid='rule-runs'] .crm-log { padding: 0 24px 12px; }
+.crm-copy { display: flex; gap: 8px; }
+.crm-copy .ui-input { flex: 1; min-width: 0; }
+.crm-checks { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; }
+@media (max-width: 640px) { .crm-log > li { flex-wrap: wrap; } .crm-log-text { flex-basis: 60%; } }

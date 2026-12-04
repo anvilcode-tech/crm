@@ -1,8 +1,8 @@
-// The support desk (legacy: crm/support) and the automation rules (crm/automation: stored and switched, nothing runs them).
+// The support desk (legacy: crm/support) and the automation rules (crm/automation; server/crm/engine.ts runs them).
 import { Hono } from 'hono'
 import { RuleInput, TICKET_PRIORITIES, TICKET_STATUSES, TicketCreate, TicketPatch, TicketReplace, type AutomationRule, type Ticket } from '../../shared/schemas'
 import type { Env } from '../app'
-import { body, chars, fail, notFound, trim, type C } from './util'
+import { body, chars, fail, notFound, trim, validEmail, type C } from './util'
 
 export const support = new Hono<Env>()
 export const automation = new Hono<Env>()
@@ -64,18 +64,21 @@ const LEAD_STATUSES = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lo
 const statusText = `Lead status must be one of: ${LEAD_STATUSES.join(', ')}`
 
 /** The checks of a rule body, in the order of the legacy service; the error is the text of the 400. */
-function ruleFields(input: { name: string; condition: AutomationRule['condition']; action: AutomationRule['action'] }): Pick<AutomationRule, 'name' | 'condition' | 'action'> | string {
+function ruleFields(input: { name: string; trigger: AutomationRule['trigger']; days: number; condition: AutomationRule['condition']; action: AutomationRule['action'] }): Pick<AutomationRule, 'name' | 'trigger' | 'days' | 'condition' | 'action'> | string {
   const name = trim(input.name)
   if (!name) return 'Rule name is required'
   if (chars(name) > 120) return 'Rule name must be 120 characters or fewer'
-  const value = trim(input.condition.value)
-  if (!value) return 'Condition value is required'
+  const idle = input.trigger === 'lead_idle'
+  if (idle && !(input.days >= 1 && input.days <= 365)) return 'Days must be from 1 to 365'
+  const always = input.condition.field === 'always'
+  const value = always ? '' : trim(input.condition.value)
+  if (!value && !always) return 'Condition value is required'
   if (chars(value) > 200) return 'Condition value must be 200 characters or fewer'
   const { field, operator } = input.condition
   if (field === 'lead_status') {
     if (operator !== 'equals' && operator !== 'not_equals') return 'Lead status supports only equals and not_equals'
     if (!LEAD_STATUSES.includes(value)) return statusText
-  } else {
+  } else if (field === 'qualification_score') {
     const score = /^\d+$/.test(value) ? Number(value) : NaN
     if (!(score >= 0 && score <= 100)) return 'Qualification score must be an integer from 0 to 100'
   }
@@ -83,8 +86,20 @@ function ruleFields(input: { name: string; condition: AutomationRule['condition'
   if (!actionValue) return 'Action value is required'
   if (input.action.kind === 'set_lead_status') {
     if (!LEAD_STATUSES.includes(actionValue)) return statusText
+  } else if (input.action.kind === 'notify_email') {
+    if (!validEmail(actionValue)) return 'Choose a member of the workspace'
+  } else if (input.action.kind === 'notify_telegram') {
+    if (chars(actionValue) > 1000) return 'Message must be 1000 characters or fewer'
   } else if (chars(actionValue) > 200) return 'Action value must be 200 characters or fewer'
-  return { name, condition: { field, operator, value }, action: { kind: input.action.kind, value: actionValue } }
+  return { name, trigger: input.trigger, days: idle ? input.days : 0, condition: { field, operator, value }, action: { kind: input.action.kind, value: actionValue } }
+}
+
+/** A rule writes only to the people of its workspace. */
+async function stranger(c: C, action: AutomationRule['action']): Promise<boolean> {
+  if (action.kind !== 'notify_email') return false
+  const members = await c.var.repo.tenants('workspace_members', `workspace_id = '${c.var.scope!.workspace.id}'`, (m) => m.workspace_id === c.var.scope!.workspace.id)
+  for (const m of members) if ((await c.var.repo.getUser(m.user_id))?.email.toLowerCase() === action.value.toLowerCase()) return false
+  return true
 }
 
 const lower = (s: string) => s.toLowerCase()
@@ -93,6 +108,7 @@ automation.get('/', async (c) => c.json((await c.var.repo.all('rules')).sort((a,
 automation.post('/', body(RuleInput), async (c) => {
   const f = ruleFields(c.req.valid('json'))
   if (typeof f === 'string') return fail(c, 400, f)
+  if (await stranger(c, f.action)) return fail(c, 400, 'Choose a member of the workspace')
   return c.json(await c.var.repo.insert('rules', 'rule', { ...f, enabled: false }), 201)
 })
 
@@ -105,6 +121,7 @@ automation.get('/:id', async (c) => {
 automation.put('/:id', body(RuleInput), async (c) => {
   const f = ruleFields(c.req.valid('json'))
   if (typeof f === 'string') return fail(c, 400, f)
+  if (await stranger(c, f.action)) return fail(c, 400, 'Choose a member of the workspace')
   const row = await c.var.repo.update('rules', c.req.param('id'), f)
   return row ? c.json(row) : notFound(c, 'Automation rule')
 })

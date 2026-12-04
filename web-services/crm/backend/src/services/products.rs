@@ -1,5 +1,5 @@
 //! The product catalog.
-use sea_orm::{ActiveModelTrait, DatabaseConnection, EntityTrait, IntoActiveModel, QueryOrder, Set};
+use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, IntoActiveModel, QueryFilter, QueryOrder, Set};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -41,26 +41,26 @@ fn check(input: &Input) -> ApiResult<(String, String, String, String)> {
     Ok((name.to_string(), sku.to_string(), input.description.trim().to_string(), stock))
 }
 
-async fn find(db: &DatabaseConnection, id: &str) -> ApiResult<products::Model> {
-    products::Entity::find_by_id(id_of(id, WHAT)?).one(db).await?.ok_or_else(|| ApiError::missing(WHAT))
+async fn find(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<products::Model> {
+    products::Entity::find_by_id(id_of(id, WHAT)?).one(db).await?.filter(|r| r.workspace_id == pid).ok_or_else(|| ApiError::missing(WHAT))
 }
 
-pub async fn list(db: &DatabaseConnection) -> ApiResult<Vec<Value>> {
-    Ok(products::Entity::find().order_by_asc(products::Column::Id).all(db).await?.iter().map(view).collect())
+pub async fn list(db: &DatabaseConnection, pid: i64) -> ApiResult<Vec<Value>> {
+    Ok(products::Entity::find().filter(products::Column::WorkspaceId.eq(pid)).order_by_asc(products::Column::Id).all(db).await?.iter().map(view).collect())
 }
 
-pub async fn get(db: &DatabaseConnection, id: &str) -> ApiResult<Value> {
-    Ok(view(&find(db, id).await?))
+pub async fn get(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<Value> {
+    Ok(view(&find(db, pid, id).await?))
 }
 
-pub async fn create(db: &DatabaseConnection, input: Input) -> ApiResult<Value> {
+pub async fn create(db: &DatabaseConnection, pid: i64, input: Input) -> ApiResult<Value> {
     let (name, sku, description, stock) = check(&input)?;
-    Ok(view(&products::ActiveModel { name: Set(name), sku: Set(sku), description: Set(description), price: Set(input.price), stock_status: Set(stock), ..Default::default() }.insert(db).await?))
+    Ok(view(&products::ActiveModel { workspace_id: Set(pid), name: Set(name), sku: Set(sku), description: Set(description), price: Set(input.price), stock_status: Set(stock), ..Default::default() }.insert(db).await?))
 }
 
-pub async fn update(db: &DatabaseConnection, id: &str, input: Input) -> ApiResult<Value> {
+pub async fn update(db: &DatabaseConnection, pid: i64, id: &str, input: Input) -> ApiResult<Value> {
     let (name, sku, description, stock) = check(&input)?;
-    let mut am = find(db, id).await?.into_active_model();
+    let mut am = find(db, pid, id).await?.into_active_model();
     am.name = Set(name);
     am.sku = Set(sku);
     am.description = Set(description);
@@ -70,8 +70,8 @@ pub async fn update(db: &DatabaseConnection, id: &str, input: Input) -> ApiResul
     Ok(view(&am.update(db).await?))
 }
 
-pub async fn delete(db: &DatabaseConnection, id: &str) -> ApiResult<()> {
-    let row = find(db, id).await?;
+pub async fn delete(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<()> {
+    let row = find(db, pid, id).await?;
     products::Entity::delete_by_id(row.id).exec(db).await?;
     Ok(())
 }

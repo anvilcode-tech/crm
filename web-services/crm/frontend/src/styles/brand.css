@@ -1,0 +1,165 @@
+/* The client dashboard in the look of the landing (backend/assets/static/css/main.css): JetBrains Mono, square corners, warm stone greys, orange as the one accent
+   (orange fill with ink text), thin rules instead of shadows, the tinted panel #fff1e7. Scoped to the cabinet frame, its sign-in pages and its toasts: the internal admin
+   (/app/admin, the shared @lab/admin, which uses the same .ui-shell frame) keeps the neutral shadcn look of the core admin design. */
+.crm-cabinet, .layout-auth, .crm-toasts, .crm-brand {
+  --radius: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --background: #ffffff;
+  --foreground: #0c0a09;
+  --card: #ffffff;
+  --card-foreground: #0c0a09;
+  --popover: #ffffff;
+  --popover-foreground: #0c0a09;
+  --primary: #f97316;
+  --primary-foreground: #0c0a09;
+  --secondary: #fafaf9;
+  --secondary-foreground: #0c0a09;
+  --muted: #fafaf9;
+  --muted-foreground: #78716c;
+  --accent: #fff1e7;
+  --accent-foreground: #0c0a09;
+  --border: #e7e5e4;
+  --input: #d6d3d1;
+  --ring: #f97316;
+  --chart-1: #f97316;
+  --sidebar: #fafaf9;
+  --sidebar-foreground: #0c0a09;
+  --sidebar-primary: #f97316;
+  --sidebar-primary-foreground: #0c0a09;
+  --sidebar-accent: #fff1e7;
+  --sidebar-accent-foreground: #0c0a09;
+  --sidebar-border: #e7e5e4;
+  --sidebar-ring: #f97316;
+  --success: #16a34a;
+  --success-bg: #eaf8ef; --success-fg: #15803d;
+  --warning-bg: #fff1e7; --warning-fg: #c2410c;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 0 0 1px #e7e5e4;
+  --ring-shadow: 0 0 0 2px color-mix(in srgb, #f97316 45%, transparent);
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.dark .crm-cabinet, .dark .layout-auth, .dark .crm-toasts, .dark .crm-brand {
+  --background: #0c0a09;
+  --foreground: #fafaf9;
+  --card: #1c1917;
+  --card-foreground: #fafaf9;
+  --popover: #1c1917;
+  --popover-foreground: #fafaf9;
+  --secondary: #292524;
+  --secondary-foreground: #fafaf9;
+  --muted: #1c1917;
+  --muted-foreground: #a8a29e;
+  --accent: #3a2314;
+  --accent-foreground: #fafaf9;
+  --border: #292524;
+  --input: #44403c;
+  --sidebar: #0c0a09;
+  --sidebar-foreground: #fafaf9;
+  --sidebar-accent: #3a2314;
+  --sidebar-accent-foreground: #fafaf9;
+  --sidebar-border: #292524;
+  --success-bg: #12301d; --success-fg: #4ade80;
+  --warning-bg: #3a2314; --warning-fg: #fdba74;
+  --shadow-lg: 0 0 0 1px #292524;
+}
+
+/* buttons: bold small caps-like labels as on the landing, the outline one in ink */
+.crm-cabinet .ui-button, .layout-auth .ui-button { font-weight: 700; font-size: 13px; }
+.crm-cabinet .ui-button-default:hover, .layout-auth .ui-button-default:hover { background: #ea580c; }
+.crm-cabinet .ui-button-outline, .layout-auth .ui-button-outline { border-color: var(--foreground); }
+
+/* the sidebar: the active item is the tinted panel with an orange rule on the left */
+.crm-cabinet .ui-sidebar-button[data-active="true"], .crm-cabinet .ui-sidebar-sub-button[data-active="true"] { box-shadow: inset 3px 0 0 var(--primary); font-weight: 700; }
+.crm-cabinet .ui-sidebar-group-label { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #c2410c; }
+.dark .crm-cabinet .ui-sidebar-group-label { color: #fdba74; }
+.crm-cabinet .ui-brand-mark { background: var(--primary); color: var(--primary-foreground); border-radius: 0; }
+
+/* headings and tiles */
+.crm-cabinet .ui-page-title, .crm-cabinet h1 { letter-spacing: -0.03em; }
+.crm-cabinet .ui-stat-card { border-top: 3px solid var(--foreground); }
+.crm-cabinet .ui-stat-card-value { font-variant-numeric: tabular-nums; }
+.crm-cabinet .ui-badge { border-radius: 0; font-weight: 700; font-size: 11px; }
+.crm-cabinet .ui-table-head { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* the workspace switcher at the top of the sidebar: a native select over a styled block */
+.crm-workspace-switch { position: relative; display: flex; align-items: center; gap: 10px; margin: 0 12px 8px; padding: 10px 12px; border: 1px solid var(--sidebar-border); background: var(--background); }
+.crm-workspace-switch:focus-within { box-shadow: var(--ring-shadow); }
+.crm-workspace-switch-mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; background: var(--foreground); color: var(--background); font-weight: 800; }
+.crm-workspace-switch-text { display: grid; min-width: 0; line-height: 1.25; }
+.crm-workspace-switch-text small { overflow: hidden; color: var(--muted-foreground); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.crm-workspace-switch-text strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.crm-workspace-switch-chevron { margin-left: auto; flex: none; color: var(--muted-foreground); }
+.crm-workspace-switch select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+
+/* the first workspace, the workspaces grid */
+.crm-first-workspace { display: grid; justify-items: center; gap: 12px; max-width: 560px; margin: 48px auto; text-align: center; }
+.crm-first-workspace h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+.crm-first-workspace p { color: var(--muted-foreground); }
+.crm-first-workspace-mark { display: grid; place-items: center; width: 56px; height: 56px; background: var(--primary); color: var(--primary-foreground); }
+.crm-first-workspace-card { width: 100%; text-align: left; }
+.crm-workspace-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.crm-workspace-card { display: grid; align-content: start; justify-items: start; gap: 8px; padding: 20px; border: 1px solid var(--border); border-top: 3px solid var(--foreground); background: var(--card); }
+.crm-workspace-card[data-current="true"] { border-top-color: var(--primary); background: var(--accent); }
+.crm-workspace-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+.crm-workspace-desc { font-size: 13px; color: var(--muted-foreground); }
+.crm-danger { border-color: color-mix(in srgb, var(--destructive) 40%, var(--border)); }
+
+/* orders: the status steps and the lines of the form */
+.crm-status-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+.order-line { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 90px 120px 130px auto; gap: 8px; align-items: center; }
+@media (max-width: 800px) { .order-line { grid-template-columns: 1fr 1fr; } }
+.crm-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+
+/* the inline forms of finance and the team */
+.crm-entry-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; padding: 0 24px 16px; }
+
+/* finance: two bars a month */
+.crm-month-chart { display: flex; align-items: stretch; gap: 10px; height: 200px; padding-top: 8px; }
+.crm-month { display: grid; grid-template-rows: 1fr auto; flex: 1; min-width: 0; gap: 6px; }
+.crm-month-bars { display: flex; align-items: flex-end; justify-content: center; gap: 3px; border-bottom: 1px solid var(--border); }
+.crm-month-bar { width: 40%; max-width: 18px; min-height: 1px; }
+.crm-month-income { background: var(--primary); }
+.crm-month-expense { background: var(--foreground); }
+.crm-month-label { overflow: hidden; color: var(--muted-foreground); font-size: 10px; text-align: center; white-space: nowrap; }
+
+/* the support view of the admin */
+.adm-org-counts { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 24px 20px; font-size: 13px; color: var(--muted-foreground); }
+.adm-org-counts strong { color: var(--foreground); }
+
+/* the team (CRM-10): tabs with an orange rule under the current one, the tools over a table, the departments, the people table as list rows on a phone */
+.crm-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.crm-tab { display: inline-flex; align-items: center; gap: 6px; padding: 0 0 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--muted-foreground); font-size: 14px; white-space: nowrap; text-decoration: none; }
+.crm-tab:hover { color: var(--foreground); }
+.crm-tab[data-active="true"] { border-bottom-color: var(--primary); color: var(--foreground); font-weight: 700; }
+.crm-table-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-bottom: 1px solid var(--border); }
+.crm-table-tools .ui-input { max-width: 260px; }
+.crm-table-tools .ui-select-control { width: auto; }
+.crm-table-foot { padding: 12px 16px; font-size: 13px; border-top: 1px solid var(--border); }
+.crm-row-link { color: inherit; text-decoration: none; }
+.crm-row-link:hover strong, .crm-row-link:hover .ui-person-name { text-decoration: underline; }
+.crm-departments { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+.crm-positions { list-style: none; margin: 0; padding: 0 24px 12px; }
+.crm-positions li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.crm-positions li:first-child { border-top: 0; }
+.crm-positions-end { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+@media (max-width: 640px) {
+  .crm-tabs { scrollbar-width: none; }
+  .crm-people, .crm-people tbody { display: block; width: 100%; min-width: 0; }
+  .crm-people thead { display: none; }
+  .crm-people tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name role" "pos salary"; gap: 4px 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .crm-people td { display: block; padding: 0; border: 0; min-width: 0; }
+  .crm-people .crm-c-name { grid-area: name; }
+  .crm-people .crm-c-pos { grid-area: pos; color: var(--muted-foreground); font-size: 12px; padding-left: 44px; }
+  .crm-people .crm-c-role { grid-area: role; justify-self: end; }
+  .crm-people .crm-c-salary { grid-area: salary; justify-self: end; font-size: 13px; font-weight: 700; }
+  .crm-people .crm-c-dep, .crm-people .crm-c-cost { display: none; }
+  .crm-departments { grid-template-columns: 1fr; }
+}

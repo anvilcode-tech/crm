@@ -6,6 +6,7 @@ import { defineConfig, type Plugin } from 'vite'
 import { adminCoreResolve } from '../../../packages/jsr/admin/vite.js'
 import { uiAlias } from '../../../prototypes/ui/vite.js'
 import aiComments from '../../../prototypes/ai-comments-plugin.js'
+import { castAvatars } from '../../../packages/jsr/cast/vite.js'
 
 const PANEL_DIR = new URL('../../../prototypes/debug-panel/extension/', import.meta.url).pathname
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' }
@@ -46,7 +47,7 @@ const demo = process.env.VITE_DEMO === '1'
 export default defineConfig({
   base: demo ? '/demo/' : '/',
   build: demo ? { outDir: 'dist-demo' } : undefined,
-  plugins: [tanstackRouter({ target: 'react', routesDirectory: './src/routes', generatedRouteTree: './src/routeTree.gen.ts' }), react(), debugPanel(), aiComments()],
+  plugins: [tanstackRouter({ target: 'react', routesDirectory: './src/routes', generatedRouteTree: './src/routeTree.gen.ts' }), react(), debugPanel(), castAvatars(), aiComments()],
   resolve: { ...adminCoreResolve(), alias: { ...adminCoreResolve().alias, ...uiAlias } },
   server: { port: 5173, allowedHosts: true, ...behindTraefik, watch: { usePolling: !!process.env.DEV_DOMAIN }, fs: { allow: ['../../..'] } },
 })

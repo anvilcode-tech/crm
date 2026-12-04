@@ -12,7 +12,9 @@
     "build:proto": "VITE_PROTO_BUILD=1 vite build",
     "build:demo": "VITE_PROTO_BUILD=1 VITE_DEMO=1 vite build",
     "check:landing": "node tools/check-landing.mjs",
-    "check:errors": "node tools/check-errors.mjs"
+    "check:errors": "node tools/check-errors.mjs",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build -o storybook-static"
   },
   "dependencies": {
     "@hono/zod-validator": "0.9.1",
@@ -34,6 +36,10 @@
     "typescript": "7.0.2",
     "vite": "8.3.7",
     "@tanstack/router-plugin": "1.169.0",
-    "@types/node": "^24.19.2"
+    "@types/node": "^24.19.2",
+    "@storybook/addon-a11y": "10.6.7",
+    "@storybook/addon-docs": "10.6.7",
+    "@storybook/react-vite": "10.6.7",
+    "storybook": "10.6.7"
   }
 }

@@ -1,6 +1,8 @@
-// A check of the prototype backend without a browser: every route family of /api/crm with the demo account, error cases included.
+// A check of the prototype backend without a browser: every route family of /api/crm with the people of the seed, error cases included, and the isolation of the workspaces
+// (X-Workspace, invitations, roles) with the money rules of orders, sellers and finance.
 //   pnpm dlx tsx --tsconfig server/tsconfig.selfcheck.json server/selfcheck.mts   (prints one line per failed check; exit code 1 when any fails)
 import { app } from './app'
+import { PASSWORD, PROTO_ADMIN } from '@lab/cast'
 import { seed } from './db/seed'
 import { store } from './db/store'
 
@@ -17,37 +19,42 @@ const check = (ok: unknown, what: string, extra?: unknown) => {
 
 let token = ''
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function call(method: string, path: string, body?: unknown, as: string | null = token): Promise<{ status: number; json: any }> {
+async function call(method: string, path: string, body?: unknown, as: string | null = token, workspace?: string): Promise<{ status: number; json: any }> {
   const headers: Record<string, string> = { 'content-type': 'application/json' }
   if (as) headers.authorization = `Bearer ${as}`
+  if (workspace !== undefined) headers['x-workspace'] = workspace
   const res = await app.request(`http://localhost/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
   const text = await res.text()
   return { status: res.status, json: text ? JSON.parse(text) : null }
 }
-const expect = async (method: string, path: string, body: unknown, status: number, error?: string, as: string | null = token) => {
-  const r = await call(method, path, body, as)
+const expect = async (method: string, path: string, body: unknown, status: number, error?: string, as: string | null = token, workspace?: string) => {
+  const r = await call(method, path, body, as, workspace)
   check(r.status === status && (error === undefined || r.json?.error === error), `${method} ${path} -> ${status}${error ? ` "${error}"` : ''}`, r)
   return r.json
 }
 
 // --- the session -------------------------------------------------------------------------------------------------------------------------
 await expect('GET', '/crm/leads', undefined, 401, 'unauthorized', null)
-const login = await expect('POST', '/auth/login', { email: 'user@mail.com', password: 'pass' }, 200, undefined, null)
+const login = await expect('POST', '/auth/login', { email: 'iron-man@gmail.com', password: PASSWORD }, 200, undefined, null)
 token = login.token
 const meRow = await expect('GET', '/crm/me', undefined, 200)
-check(meRow.handle === 'user' && meRow.can_manage === false && meRow.roles.includes('user'), 'me', meRow)
-const adminLogin = await call('POST', '/auth/login', { email: 'admin@mail.com', password: 'admin' }, null)
-check((await call('GET', '/crm/me', undefined, adminLogin.json.token)).json.can_manage === true, 'admin can manage')
-check((await call('GET', '/auth/current')).json.email === 'user@mail.com', 'auth/current')
+check(meRow.handle === 'iron-man' && meRow.can_manage === false && meRow.roles.includes('user'), 'me', meRow)
+const signIn = async (email: string, password: string): Promise<string> => (await call('POST', '/auth/login', { email, password }, null)).json.token
+const admTok = await signIn(PROTO_ADMIN.email, PROTO_ADMIN.password) // the administrator of the app, in no workspace
+const widow = await signIn('black-widow@gmail.com', PASSWORD) // an admin of Demo shop
+const tesla = await signIn('nikola-tesla@gmail.com', PASSWORD) // a member of Demo shop and an admin of Wholesale
+await expect('POST', '/auth/login', { email: 'user@mail.com', password: 'pass' }, 401, 'unauthorized', null)
+check((await call('GET', '/crm/me', undefined, admTok)).json.can_manage === true, 'admin can manage')
+check((await call('GET', '/auth/current')).json.email === 'iron-man@gmail.com', 'auth/current')
 await expect('PUT', '/auth/preferences', { locale: 'ru' }, 200)
 check((await call('GET', '/crm/me')).json.locale === 'ru', 'locale kept')
 await expect('PUT', '/auth/preferences', { locale: 'xx' }, 422)
 
 // --- overview, stats, analytics ------------------------------------------------------------------------------------------------------------
 const ov = await expect('GET', '/crm/overview', undefined, 200)
-check(ov.contacts === 1000 && ov.open_leads === 8 && ov.leads_by_status.length === 6 && ov.recent_tasks.length === 6, 'overview', ov)
+check(ov.contacts === 1000 && ov.customers === 8 && ov.open_orders === 8 && ov.open_leads === 8 && ov.leads_by_status.length === 6 && ov.recent_tasks.length === 6, 'overview', ov)
 const stats = await expect('GET', '/crm/stats', undefined, 200)
-check(stats.collections.length === 12 && stats.total > 1000, 'stats')
+check(stats.collections.length === 16 && stats.collections[2].key === 'customers' && stats.collections.find((x: { key: string }) => x.key === 'orders').count === 12 && stats.total > 1000, 'stats', stats)
 const ap = await expect('GET', '/crm/analytics/pipeline', undefined, 200)
 check(ap.total === 12 && ap.counts[0].label === 'Lost', 'analytics pipeline', ap)
 const at = await expect('GET', '/crm/analytics/tasks', undefined, 200)
@@ -88,24 +95,25 @@ await expect('PUT', `/crm/contacts/${contact.id}`, { name: 'Grace H', email: 'gr
 await expect('PUT', '/crm/contacts/nope', { name: 'G', email: 'g@ok.test' }, 404, 'Contact not found')
 await expect('DELETE', `/crm/contacts/${contact.id}`, undefined, 204)
 
-// --- accounts -----------------------------------------------------------------------------------------------------------------------------
-const acc = await expect('POST', '/crm/accounts', { name: ' Engines ', industry: ' Tech ' }, 201)
-check(acc.name === 'Engines' && acc.industry === 'Tech' && acc.phone === '', 'account created')
-await expect('POST', '/crm/accounts', { name: '' }, 400, 'Account name is required')
-const ac = await expect('POST', `/crm/accounts/${acc.id}/contacts`, { name: 'Ada', email: 'ada@engines.test', title: 'CEO' }, 201)
-await expect('POST', `/crm/accounts/${acc.id}/contacts`, { name: '', email: 'a@b.test' }, 400, 'Contact name is required')
-await expect('POST', `/crm/accounts/${acc.id}/contacts`, { name: 'A', email: 'nope' }, 400, 'A valid email address is required')
-await expect('POST', '/crm/accounts/nope/contacts', { name: 'A', email: 'a@b.test' }, 404, 'Account not found')
-check((await call('GET', `/crm/accounts/${acc.id}/contacts`)).json.length === 1, 'account contacts listed')
-await expect('DELETE', `/crm/accounts/${accounts0()}/contacts/${ac.id}`, undefined, 404, 'Account contact not found')
-await expect('DELETE', `/crm/accounts/${acc.id}/contacts/${ac.id}`, undefined, 204)
-await call('POST', `/crm/accounts/${acc.id}/contacts`, { name: 'Bo', email: 'bo@engines.test' })
-await expect('DELETE', `/crm/accounts/${acc.id}`, undefined, 204)
-check(store.tables.account_contacts.every((c) => c.account_id !== acc.id), 'account contacts cascade')
-await expect('GET', `/crm/accounts/${acc.id}`, undefined, 404, 'Account not found')
-function accounts0() {
-  return store.tables.accounts[0]!.id
-}
+// --- customers and their contacts -----------------------------------------------------------------------------------------------------------
+const cust = await expect('POST', '/crm/customers', { name: ' Engines ', industry: ' Tech ', email: ' ', notes: ' VIP ' }, 201)
+check(cust.name === 'Engines' && cust.industry === 'Tech' && cust.phone === '' && cust.email === '' && cust.notes === 'VIP' && !('workspace_id' in cust), 'customer created', cust)
+await expect('POST', '/crm/customers', { name: '' }, 400, 'Customer name is required')
+await expect('POST', '/crm/customers', { name: 'X', email: 'nope' }, 400, 'A valid email address is required')
+await expect('PUT', '/crm/customers/nope', { name: 'X' }, 404, 'Customer not found')
+const cc = await expect('POST', `/crm/customers/${cust.id}/contacts`, { name: 'Ada', email: 'ada@engines.test', title: 'CEO' }, 201)
+check(cc.customer_id === cust.id && cc.phone === '', 'customer contact created', cc)
+await expect('POST', `/crm/customers/${cust.id}/contacts`, { name: '', email: 'a@b.test' }, 400, 'Contact name is required')
+await expect('POST', `/crm/customers/${cust.id}/contacts`, { name: 'A', email: 'nope' }, 400, 'A valid email address is required')
+await expect('POST', '/crm/customers/nope/contacts', { name: 'A', email: 'a@b.test' }, 404, 'Customer not found')
+check((await call('GET', `/crm/customers/${cust.id}/contacts`)).json.length === 1, 'customer contacts listed')
+await expect('DELETE', `/crm/customers/${store.tables.customers.find((x) => x.name === 'Hooli')!.id}/contacts/${cc.id}`, undefined, 404, 'Customer contact not found')
+await expect('DELETE', `/crm/customers/${cust.id}/contacts/${cc.id}`, undefined, 204)
+await call('POST', `/crm/customers/${cust.id}/contacts`, { name: 'Bo', email: 'bo@engines.test' })
+await expect('DELETE', `/crm/customers/${cust.id}`, undefined, 204)
+check(store.tables.customer_contacts.every((c) => c.customer_id !== cust.id), 'customer contacts cascade')
+await expect('GET', `/crm/customers/${cust.id}`, undefined, 404, 'Customer not found')
+check((await call('GET', '/crm/customers')).json.length === 8, 'the demo shop has 8 customers')
 
 // --- tasks, time, reminders ----------------------------------------------------------------------------------------------------------------
 const task = await expect('POST', '/crm/tasks', { title: ' Call ', priority: 'HIGH', description: ' x ', due_date: '2030-01-02', assignee: ' Sam ' }, 201)
@@ -232,23 +240,23 @@ check(names.join() === [...names].sort().join(), 'rules sorted by name')
 await expect('DELETE', `/crm/automation/${r1.id}`, undefined, 204)
 
 // --- the team hub -----------------------------------------------------------------------------------------------------------------------
-const c1 = await expect('POST', '/crm/team-hub/comments', { entity_type: 'task', entity_id: 't_1', body: 'Hi @admin, @admin. and @user.' }, 201)
-check(c1.author_id === 'user' && c1.author_name === 'Demo User' && c1.mentions.join() === 'admin,user' && /^\d{4}-\d\d-\d\dT.*Z$/.test(c1.created_at), 'comment mentions', c1)
-const adminNotes = (await call('GET', '/crm/team-hub/notifications?user_id=admin')).json
-check(adminNotes.some((n: { comment_id: string }) => n.comment_id === c1.id), 'the mentioned person is notified')
+const c1 = await expect('POST', '/crm/team-hub/comments', { entity_type: 'task', entity_id: 't_1', body: 'Hi @black-widow, @black-widow. and @iron-man.' }, 201)
+check(c1.author_id === 'iron-man' && c1.author_name === 'Iron Man' && c1.mentions.join() === 'black-widow,iron-man' && /^\d{4}-\d\d-\d\dT.*Z$/.test(c1.created_at), 'comment mentions', c1)
+const widowNotes = (await call('GET', '/crm/team-hub/notifications?user_id=black-widow')).json
+check(widowNotes.some((n: { comment_id: string }) => n.comment_id === c1.id), 'the mentioned person is notified')
 check(!(await call('GET', '/crm/team-hub/notifications')).json.some((n: { comment_id: string }) => n.comment_id === c1.id), 'no notification for the author')
 await expect('POST', '/crm/team-hub/comments', { entity_type: 'planet', entity_id: 'x', body: 'b' }, 400, 'Entity type must be workspace, project, task, contact, or deal')
 await expect('POST', '/crm/team-hub/comments', { entity_type: 'task', entity_id: 'x', body: ' ' }, 400, 'Comment is required')
 await expect('POST', '/crm/team-hub/comments', { entity_type: 'task', entity_id: 'x', body: 'b', author_id: ' ' }, 400, 'Author id is required')
 const listed = await call('GET', '/crm/team-hub/comments?entity_type=task&entity_id=t_1')
 check(listed.json.length >= 2, 'comments listed', listed)
-const note = adminNotes.find((n: { comment_id: string }) => n.comment_id === c1.id)
-await expect('PATCH', `/crm/team-hub/notifications/${note.id}`, {}, 404, 'Resource not found') // the owner is admin, the viewer is user
-const read = await expect('PATCH', `/crm/team-hub/notifications/${note.id}`, { user_id: 'admin' }, 200)
+const note = widowNotes.find((n: { comment_id: string }) => n.comment_id === c1.id)
+await expect('PATCH', `/crm/team-hub/notifications/${note.id}`, {}, 404, 'Resource not found') // the owner is Black Widow, the viewer is Iron Man
+const read = await expect('PATCH', `/crm/team-hub/notifications/${note.id}`, { user_id: 'black-widow' }, 200)
 check(read.read === true, 'notification read')
 await expect('GET', '/crm/team-hub/notifications?user_id=', undefined, 400, 'User id is required')
 const art = await expect('POST', '/crm/team-hub/wiki', { title: ' Guide ', summary: 'S', body: 'B' }, 201)
-check(art.author_id === 'user' && art.title === 'Guide', 'article created')
+check(art.author_id === 'iron-man' && art.title === 'Guide', 'article created')
 await expect('POST', '/crm/team-hub/wiki', { title: '', summary: 'S', body: 'B' }, 400, 'Title is required')
 await expect('POST', '/crm/team-hub/wiki', { title: 'T', summary: 'S'.repeat(501), body: 'B' }, 400, 'Summary must be at most 500 characters')
 await expect('PATCH', `/crm/team-hub/wiki/${art.id}`, { title: 'Guide 2', summary: 'S', body: 'B2' }, 200)
@@ -257,9 +265,8 @@ await expect('DELETE', `/crm/team-hub/wiki/${art.id}`, undefined, 204)
 await expect('GET', `/crm/team-hub/wiki/${art.id}`, undefined, 404, 'Resource not found')
 
 // --- the shared admin and the auth flow -----------------------------------------------------------------------------------------------------
-const adminToken = adminLogin.json.token
-check((await call('GET', '/admin/me', undefined, adminToken)).status === 200, 'admin me')
-check((await call('GET', '/admin/users', undefined, adminToken)).json.total >= 2, 'admin users')
+check((await call('GET', '/admin/me', undefined, admTok)).status === 200, 'admin me')
+check((await call('GET', '/admin/users', undefined, admTok)).json.total === 13, 'admin users: the twelve people and the administrator')
 await expect('POST', '/auth/register', { name: 'New', email: 'new@mail.com', password: 'longenough' }, 200, undefined, null)
 const mail = store.mails.find((m) => m.to === 'new@mail.com')
 check(!!mail && /\/app\/verify\?token=/.test(mail.text), 'the confirmation mail has the link')
@@ -272,6 +279,190 @@ const reset = store.mails.find((m) => m.template === 'reset')
 await expect('POST', '/auth/reset', { token: reset!.text.split('token=')[1]!.split('\n')[0]!, password: 'anotherpass' }, 200, undefined, null)
 await expect('POST', '/auth/login', { email: 'new@mail.com', password: 'anotherpass' }, 200, undefined, null)
 await expect('GET', '/locales', undefined, 200, undefined, null)
+
+
+// --- workspaces: the list, the current one, the isolation ----------------------------------------------------------------------------------------
+/** A new confirmed account (register, the link of the mail, login); its token. */
+async function signUp(email: string, name: string): Promise<string> {
+  await call('POST', '/auth/register', { name, email, password: 'longenough' }, null)
+  const link = store.mails.filter((m) => m.to === email && m.template === 'confirm').pop()!
+  await call('GET', `/auth/verify/${link.text.split('token=')[1]!.split('\n')[0]!.trim()}`, undefined, null)
+  return (await call('POST', '/auth/login', { email, password: 'longenough' }, null)).json.token
+}
+
+const mine = await expect('GET', '/crm/workspaces', undefined, 200)
+check(mine.length === 1 && mine[0].name === 'Demo shop' && mine[0].role === 'owner' && mine[0].members === 8 && mine[0].currency === 'RUB' && mine[0].organization.name === 'Demo company', 'the workspaces of Iron Man', mine)
+const demoPid: string = mine[0].id
+const teslaWorkspaces = (await call('GET', '/crm/workspaces', undefined, tesla)).json
+check((await call('GET', '/crm/workspaces', undefined, admTok)).json.length === 0 && (await call('GET', '/crm/workspaces', undefined, await signIn('homer-simpson@gmail.com', PASSWORD))).json.length === 0, 'the administrator and Homer Simpson have no workspace')
+const browns = (await call('GET', '/crm/workspaces', undefined, await signIn('doc-brown@gmail.com', PASSWORD))).json
+check(browns.length === 1 && browns[0].name === 'Wholesale' && browns[0].role === 'owner' && browns[0].members === 3, 'the workspace of Doc Brown', browns)
+check(teslaWorkspaces.map((p: { name: string }) => p.name).join() === 'Demo shop,Wholesale' && teslaWorkspaces[0].role === 'member' && teslaWorkspaces[1].role === 'admin', 'the workspaces of Nikola Tesla', teslaWorkspaces)
+const wholesale: string = teslaWorkspaces[1].id
+await expect('GET', '/crm/customers', undefined, 404, 'Workspace not found', token, wholesale)
+await expect('GET', '/crm/customers', undefined, 404, 'Workspace not found', token, 'nope')
+check((await call('GET', '/crm/customers', undefined, token, ` ${demoPid} `)).json.length === 8, 'the header names the workspace (trimmed)')
+const northwind = await call('GET', '/crm/customers', undefined, tesla, wholesale)
+check(northwind.status === 200 && northwind.json.map((x: { name: string }) => x.name).join() === 'Blue Harbor Foods,Kestrel Tools', 'Nikola Tesla sees Wholesale', northwind.json)
+check((await call('GET', '/crm/customers', undefined, tesla)).json.length === 8, 'without the header the first workspace of the person (Demo shop)')
+await expect('GET', `/crm/customers/${northwind.json[0].id}`, undefined, 404, 'Customer not found')
+await expect('GET', `/crm/customers/${northwind.json[0].id}`, undefined, 200, undefined, tesla, wholesale)
+check((await call('GET', '/crm/overview', undefined, tesla, wholesale)).json.customers === 2, 'the overview is per workspace')
+const cur = await expect('GET', '/crm/workspace', undefined, 200)
+check(cur.id === demoPid && cur.role === 'owner' && cur.members === 8, 'the current workspace', cur)
+await expect('PUT', '/crm/workspace', { name: ' ', currency: 'RUB' }, 400, 'Workspace name is required')
+await expect('PUT', '/crm/workspace', { name: 'Shop', currency: 'XXX' }, 400, 'Currency must be one of: RUB, USD, EUR, KZT, BYN')
+await expect('PUT', '/crm/workspace', { name: 'x'.repeat(81) }, 400, 'Workspace name must be no longer than 80 characters')
+const renamed = await expect('PUT', '/crm/workspace', { name: ' Demo shop ', description: ' Demo ', currency: 'rub' }, 200, undefined, widow)
+check(renamed.name === 'Demo shop' && renamed.description === 'Demo' && renamed.role === 'admin', 'an admin updates the workspace', renamed)
+await expect('DELETE', '/crm/workspace', undefined, 403, 'Only the owner can delete the workspace', widow)
+
+// --- the team and the invitations --------------------------------------------------------------------------------------------------------------
+const team0 = await expect('GET', '/crm/team', undefined, 200)
+check(team0.members.length === 8 && team0.members[0].role === 'owner' && team0.members[0].me === true && team0.members[1].handle === 'black-widow' && team0.can_manage === true && team0.invites.length === 0, 'the team', team0)
+await expect('POST', '/crm/team/invites', { email: 'nope' }, 400, 'A valid email address is required')
+await expect('POST', '/crm/team/invites', { email: 'x@mail.com', role: 'owner' }, 400, 'Role must be one of: admin, member')
+await expect('POST', '/crm/team/invites', { email: 'Black-Widow@Gmail.com' }, 409, 'This person is already in the workspace')
+const inv = await expect('POST', '/crm/team/invites', { email: ' Invitee@Mail.com ' }, 201)
+check(inv.status === 'invited' && inv.email === 'invitee@mail.com' && inv.role === 'member', 'an address without an account is invited', inv)
+await expect('POST', '/crm/team/invites', { email: 'invitee@mail.com', role: 'admin' }, 409, 'This address is already invited')
+const later = await expect('POST', '/crm/team/invites', { email: 'later@mail.com', role: 'Admin' }, 201)
+check(later.role === 'admin', 'invite role normalized')
+const laterId = (await call('GET', '/crm/team')).json.invites.find((i: { email: string }) => i.email === 'later@mail.com').id
+await expect('DELETE', `/crm/team/invites/${laterId}`, undefined, 204)
+await expect('DELETE', `/crm/team/invites/${laterId}`, undefined, 404, 'Invitation not found')
+// the invited person signs up: the first request makes the invitation a membership
+const invitee = await signUp('invitee@mail.com', 'Invitee')
+const theirs = await expect('GET', '/crm/workspaces', undefined, 200, undefined, invitee)
+check(theirs.length === 1 && theirs[0].id === demoPid && theirs[0].role === 'member' && theirs[0].members === 9, 'the invitation became a membership', theirs)
+check((await call('GET', '/crm/team')).json.invites.length === 0, 'the invitation is gone')
+await expect('POST', '/crm/team/invites', { email: 'y@mail.com' }, 403, 'Only the owner or an admin of the workspace can do this', invitee)
+await expect('PUT', '/crm/workspace', { name: 'Mine' }, 403, 'Only the owner or an admin of the workspace can do this', invitee)
+await expect('DELETE', '/crm/workspace', undefined, 403, 'Only the owner can delete the workspace', invitee)
+const team1 = (await call('GET', '/crm/team')).json
+const owner = team1.members.find((m: { role: string }) => m.role === 'owner')
+const inviteeMember = team1.members.find((m: { email: string }) => m.email === 'invitee@mail.com')
+await expect('PATCH', `/crm/team/members/${owner.id}`, { role: 'member' }, 400, 'The owner keeps the role')
+await expect('PATCH', `/crm/team/members/${inviteeMember.id}`, { role: 'boss' }, 400, 'Role must be one of: admin, member')
+await expect('PATCH', '/crm/team/members/nope', { role: 'admin' }, 404, 'Member not found')
+await expect('PATCH', `/crm/team/members/${owner.id}`, { role: 'admin' }, 403, 'Only the owner or an admin of the workspace can do this', invitee)
+const team2 = await expect('PATCH', `/crm/team/members/${inviteeMember.id}`, { role: 'admin' }, 200)
+check(team2.members.find((m: { id: string }) => m.id === inviteeMember.id).role === 'admin', 'the role changed; the answer is the team')
+await expect('DELETE', `/crm/team/members/${owner.id}`, undefined, 400, 'The owner cannot leave the workspace')
+await expect('DELETE', `/crm/team/members/${inviteeMember.id}`, undefined, 204, undefined, invitee) // anybody but the owner may leave
+await expect('GET', '/crm/customers', undefined, 409, 'Create a workspace first', invitee)
+// an existing account joins at once
+const back = await expect('POST', '/crm/team/invites', { email: 'invitee@mail.com' }, 201)
+check(back.status === 'added', 'an existing account is added at once', back)
+
+// --- a new client: the first workspace makes the organization ------------------------------------------------------------------------------------
+const solo = await signUp('solo@mail.com', 'Solo Trader')
+await expect('GET', '/crm/overview', undefined, 409, 'Create a workspace first', solo)
+check((await call('GET', '/crm/workspaces', undefined, solo)).json.length === 0, 'no workspaces yet')
+check((await call('GET', '/crm/me', undefined, solo)).status === 200, 'me works without a workspace')
+await expect('POST', '/crm/workspaces', { name: ' ' }, 400, 'Workspace name is required', solo)
+await expect('POST', '/crm/workspaces', { name: 7 }, 422, 'invalid body', solo)
+const soloP = await expect('POST', '/crm/workspaces', { name: ' Market ', currency: 'usd' }, 201, undefined, solo)
+check(soloP.name === 'Market' && soloP.currency === 'USD' && soloP.role === 'owner' && soloP.members === 1 && soloP.organization.name === 'Solo Trader' && soloP.description === '', 'workspace created', soloP)
+const soloP2 = await expect('POST', '/crm/workspaces', { name: 'Second' }, 201, undefined, solo)
+check(soloP2.organization.id === soloP.organization.id && soloP2.currency === 'RUB', 'the second workspace joins the same organization')
+check((await call('GET', '/crm/customers', undefined, solo)).json.length === 0, 'a new workspace is empty')
+await expect('GET', '/crm/customers', undefined, 404, 'Workspace not found', token, soloP.id)
+const soloOrder = await expect('POST', '/crm/orders', { items: [{ name: 'Box', quantity: 2, unit_price: 1.5 }] }, 201, undefined, solo)
+check(soloOrder.number === 'ORD-0001' && soloOrder.currency === 'USD' && soloOrder.total_minor === 300 && soloOrder.status === 'new', 'order numbers are per workspace', soloOrder)
+await expect('DELETE', `/crm/workspace`, undefined, 204, undefined, solo, soloP2.id)
+check((await call('GET', '/crm/workspaces', undefined, solo)).json.length === 1, 'the workspace is deleted')
+await expect('DELETE', `/crm/workspace`, undefined, 204, undefined, solo)
+check(store.tables.orders.every((o) => o.workspace_id !== soloP.id), 'deleting a workspace deletes its records')
+await expect('GET', '/crm/orders', undefined, 409, 'Create a workspace first', solo)
+
+// --- sellers, orders, finance ------------------------------------------------------------------------------------------------------------------
+const sellersList = await expect('GET', '/crm/sellers', undefined, 200)
+check(sellersList.length === 3 && sellersList.reduce((s: number, x: { orders: number }) => s + x.orders, 0) === 12, 'the demo sellers', sellersList)
+check(sellersList.every((x: { revenue_minor: number; commission_percent: number; commission_minor: number }) => x.commission_minor === Math.floor((x.revenue_minor * x.commission_percent) / 100) && x.revenue_minor > 0), 'commissions of the demo sellers')
+const fin0 = await expect('GET', '/crm/finance', undefined, 200)
+const paidTotal = store.tables.orders.filter((o) => o.workspace_id === demoPid && ['paid', 'shipped', 'completed'].includes(o.status)).reduce((s, o) => s + o.total_minor, 0)
+check(fin0.currency === 'RUB' && fin0.entries.length === 13 && fin0.summary.income_minor === paidTotal && fin0.summary.expense_minor === 457_600 && fin0.summary.balance_minor === paidTotal - 457_600, 'the demo finance', fin0.summary)
+check(fin0.entries.every((e: { occurred_on: string }, i: number, a: { occurred_on: string }[]) => i === 0 || a[i - 1]!.occurred_on >= e.occurred_on), 'entries newest first')
+check(fin0.summary.by_month.every((m: { month: string }, i: number, a: { month: string }[]) => i === 0 || a[i - 1]!.month < m.month), 'months oldest first')
+check(fin0.summary.by_category.map((x: { kind: string; category: string }) => `${x.kind}:${x.category}`).join() === 'expense:Delivery,expense:Marketing,expense:Rent,expense:Salaries,income:Sales', 'categories by kind then name', fin0.summary.by_category)
+const ordersList = await expect('GET', '/crm/orders', undefined, 200)
+check(ordersList.length === 12 && ordersList[0].number === 'ORD-0012' && ordersList[0].customer_name && ordersList[0].seller_name, 'orders newest first with names', ordersList[0])
+
+await expect('POST', '/crm/sellers', { name: ' ' }, 400, 'Name is required')
+await expect('POST', '/crm/sellers', { name: 'S', email: 'bad' }, 400, 'A valid email address is required')
+await expect('POST', '/crm/sellers', { name: 'S', commission_percent: 101 }, 400, 'Commission must be between 0 and 100')
+const seller = await expect('POST', '/crm/sellers', { name: ' Sam ', commission_percent: 10 }, 201)
+check(seller.active === true && seller.orders === 0 && seller.revenue_minor === 0 && seller.commission_minor === 0 && seller.email === '', 'seller created', seller)
+const item = (name: string, quantity: number, unit_price: number, product_id?: string) => ({ name, quantity, unit_price, product_id })
+await expect('POST', '/crm/orders', { items: [] }, 400, 'An order needs at least one item')
+await expect('POST', '/crm/orders', { items: [item(' ', 1, 1)] }, 400, 'Every item needs a name')
+await expect('POST', '/crm/orders', { items: [item('x', 0, 1)] }, 400, 'Quantity must be at least 1')
+await expect('POST', '/crm/orders', { items: [item('x', 1, -1)] }, 400, 'Price must be a nonnegative number')
+await expect('POST', '/crm/orders', { items: [item('x', 1.5, 1)] }, 422, 'invalid body')
+await expect('POST', '/crm/orders', { items: [item('x', 1, 1, 'nope')] }, 404, 'Product not found')
+await expect('POST', '/crm/orders', { items: [item('x', 1, 1)], status: 'lost' }, 400, 'Status must be one of: new, confirmed, paid, shipped, completed, cancelled')
+await expect('POST', '/crm/orders', { items: [item('x', 1, 1)], customer_id: northwind.json[0].id }, 404, 'Customer not found')
+await expect('POST', '/crm/orders', { items: [item('x', 1, 1)], seller_id: 'nope' }, 404, 'Seller not found')
+await expect('POST', '/crm/orders', { items: [item('x', 1, 1)], ordered_on: '2026-13-01' }, 400, 'Date must be YYYY-MM-DD')
+const someCustomer = store.tables.customers.find((x) => x.workspace_id === demoPid)!
+const product = store.tables.products.find((x) => x.workspace_id === demoPid)!
+const order = await expect('POST', '/crm/orders', { items: [item(' Widget ', 1, 100.01, product.id), item('Tiny', 3, 0.335)], seller_id: seller.id, customer_id: someCustomer.id, ordered_on: '2026-3-5', notes: ' rush ', status: ' NEW ' }, 201)
+check(order.number === 'ORD-0013' && order.total_minor === 10001 + 3 * 34 && order.status === 'new' && order.ordered_on === '2026-03-05' && order.notes === 'rush' && order.items[0].name === 'Widget' && order.items[1].product_id === null && order.customer_name === someCustomer.name && order.seller_name === 'Sam' && order.currency === 'RUB', 'order created', order)
+const incomeOf = (id: string) => store.tables.finance_entries.filter((e) => e.order_id === id)
+check(incomeOf(order.id).length === 0, 'a new order books nothing')
+check((await call('GET', `/crm/sellers/${seller.id}`)).json.orders === 1 && (await call('GET', `/crm/sellers/${seller.id}`)).json.revenue_minor === 0, 'an unpaid order is not revenue')
+await expect('PATCH', `/crm/orders/${order.id}`, { status: 'gone' }, 400, 'Status must be one of: new, confirmed, paid, shipped, completed, cancelled')
+await expect('PATCH', '/crm/orders/nope', { status: 'paid' }, 404, 'Order not found')
+const paid = await expect('PATCH', `/crm/orders/${order.id}`, { status: 'paid' }, 200)
+check(paid.status === 'paid' && incomeOf(order.id).length === 1 && incomeOf(order.id)[0]!.amount_minor === 10103 && incomeOf(order.id)[0]!.category === 'Sales' && incomeOf(order.id)[0]!.note === 'Order ORD-0013' && incomeOf(order.id)[0]!.kind === 'income', 'a paid order books its income', incomeOf(order.id))
+await expect('PATCH', `/crm/orders/${order.id}`, { status: 'shipped' }, 200)
+await expect('PUT', `/crm/orders/${order.id}`, { items: [item('Widget', 2, 100)], seller_id: seller.id, status: 'completed' }, 200)
+check(incomeOf(order.id).length === 1, 'the income is booked once')
+const s2 = await expect('GET', `/crm/sellers/${seller.id}`, undefined, 200)
+check(s2.revenue_minor === 20000 && s2.commission_minor === 2000, 'seller revenue and commission', s2)
+const odd = await expect('PUT', `/crm/sellers/${seller.id}`, { name: 'Sam', commission_percent: 3.3 }, 200)
+check(odd.commission_minor === Math.floor((20000 * 3.3) / 100) && odd.commission_minor === 660, 'commission rounded down', odd)
+await expect('PUT', '/crm/orders/nope', { items: [item('x', 1, 1)] }, 404, 'Order not found')
+await expect('PUT', '/crm/orders/nope', { items: [] }, 400, 'An order needs at least one item')
+const custOrders = await expect('GET', `/crm/customers/${someCustomer.id}/orders`, undefined, 200)
+check(custOrders.length >= 1 && custOrders.every((o: { customer_id: string }) => o.customer_id === someCustomer.id) && !custOrders.some((o: { id: string }) => o.id === order.id), 'the orders of a customer (the PUT dropped the customer)', custOrders.length)
+await expect('GET', '/crm/customers/nope/orders', undefined, 404, 'Customer not found')
+await expect('DELETE', `/crm/sellers/${seller.id}`, undefined, 204)
+const orphan = await expect('GET', `/crm/orders/${order.id}`, undefined, 200)
+check(orphan.seller_id === null && orphan.seller_name === null, 'deleting a seller keeps its orders')
+await expect('DELETE', `/crm/orders/${order.id}`, undefined, 204)
+await expect('GET', `/crm/orders/${order.id}`, undefined, 404, 'Order not found')
+check(store.tables.finance_entries.some((e) => e.note === 'Order ORD-0013' && e.order_id === null), 'the income of a deleted order stays without the link')
+const next = await expect('POST', '/crm/orders', { items: [item('x', 1, 0)], status: 'paid' }, 201)
+check(next.number === 'ORD-0013' && incomeOf(next.id).length === 0, 'the next free number; a zero total books nothing', next)
+
+await expect('POST', '/crm/finance/entries', { kind: 'gift', amount: 1 }, 400, 'Kind must be one of: income, expense')
+await expect('POST', '/crm/finance/entries', { kind: 'expense', amount: 0 }, 400, 'Amount must be a positive number')
+await expect('POST', '/crm/finance/entries', { kind: 'expense', amount: 0.004 }, 400, 'Amount must be a positive number')
+await expect('POST', '/crm/finance/entries', { kind: 'expense', amount: 1, occurred_on: 'yesterday' }, 400, 'Date must be YYYY-MM-DD')
+await expect('POST', '/crm/finance/entries', { kind: 'expense' }, 422, 'invalid body')
+const entry = await expect('POST', '/crm/finance/entries', { kind: ' Expense ', amount: 12.5, category: ' ', note: ' Coffee ', occurred_on: '2020-01-15' }, 201)
+check(entry.kind === 'expense' && entry.amount_minor === 1250 && entry.currency === 'RUB' && entry.order_id === null && entry.note === 'Coffee' && entry.occurred_on === '2020-01-15', 'entry created', entry)
+const fin1 = (await call('GET', '/crm/finance')).json
+check(fin1.summary.by_month[0].month === '2020-01' && fin1.summary.by_category.some((x: { category: string; amount_minor: number }) => x.category === 'Other' && x.amount_minor === 1250) && fin1.entries.at(-1).id === entry.id, 'a blank category is Other; the oldest entry is last', fin1.summary.by_month[0])
+const edited = await expect('PUT', `/crm/finance/entries/${entry.id}`, { kind: 'income', amount: 2, category: 'Refund' }, 200)
+check(edited.kind === 'income' && edited.amount_minor === 200 && edited.category === 'Refund', 'entry updated', edited)
+await expect('PUT', '/crm/finance/entries/nope', { kind: 'income', amount: 2 }, 404, 'Finance entry not found')
+await expect('PUT', `/crm/finance/entries/${entry.id}`, { kind: 'income', amount: 2 }, 404, 'Finance entry not found', tesla, wholesale)
+await expect('DELETE', `/crm/finance/entries/${entry.id}`, undefined, 204)
+await expect('DELETE', `/crm/finance/entries/${entry.id}`, undefined, 404, 'Finance entry not found')
+
+// --- the support view of the internal admin ------------------------------------------------------------------------------------------------
+await expect('GET', '/crm/admin/organizations', undefined, 403, 'forbidden')
+await expect('GET', '/crm/admin/organizations', undefined, 401, 'unauthorized', null)
+const orgs = await expect('GET', '/crm/admin/organizations', undefined, 200, undefined, admTok)
+const demoOrg = orgs.find((o: { name: string }) => o.name === 'Demo company')
+check(orgs.length === 3 && demoOrg.owner.email === 'iron-man@gmail.com' && demoOrg.workspaces === 1 && demoOrg.members === 9 && orgs.find((o: { name: string }) => o.name === 'Solo Trader').workspaces === 0, 'the organizations', orgs)
+const detail = await expect('GET', `/crm/admin/organizations/${demoOrg.id}`, undefined, 200, undefined, admTok)
+const counts = Object.fromEntries(detail.workspaces[0].counts.map((x: { key: string; count: number }) => [x.key, x.count]))
+check(detail.workspaces.length === 1 && detail.workspaces[0].members.length === 9 && counts.customers === 8 && counts.orders === 13 && counts.sellers === 3 && counts.contacts === 1000 && counts.support_tickets === 8 && detail.workspaces[0].counts.length === 12, 'the organization in detail', counts)
+await expect('GET', '/crm/admin/organizations/nope', undefined, 404, 'Organization not found', admTok)
 
 console.log(failed ? `${failed} of ${total} checks failed` : `all ${total} checks passed`)
 process.exit(failed ? 1 : 0)

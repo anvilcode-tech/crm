@@ -1,16 +1,17 @@
-//! The demo data of a development environment: a thousand deterministic contacts (so the list can be tried with real paging, sorting and filtering), leads in every stage, tasks with
-//! timers and reminders, products, price books, quotes and documents, support tickets, accounts with their people, automation rules, wiki articles, and comments with @mentions
-//! and the notifications they made. Every table is filled only while it is empty, so a restart adds nothing twice; `SEED=always` wipes the CRM tables first, `SEED=off` seeds nothing,
-//! `SEED_CONTACTS` changes the number of contacts (0 = none).
-use std::collections::HashSet;
+//! The demo data of the local stack and staging, for the people of the cast (`packages/cargo/seed`; the rule is in `web-services/CLAUDE.md`, who is who in `../fixtures.md`): the workspace
+//! "Demo shop" of the organization "Demo company" with its team, a thousand deterministic contacts (so the list can be tried with real paging, sorting and filtering), leads in every
+//! stage, tasks with timers and reminders, products, price books, quotes and documents, support tickets, customers with their people, sellers, orders, finance, automation rules,
+//! wiki articles, and comments with @mentions and the notifications they made; and a second client, "Northwind Traders" / "Wholesale", with its own team.
+//! The texts are English in both languages, only the names of the people follow the language of the task. `SEED_CONTACTS` changes the number of contacts (0 = none).
+use std::collections::{HashMap, HashSet};
 
 use chrono::{Duration, Utc};
 use loco_rs::prelude::*;
-use sea_orm::{ConnectionTrait, EntityTrait, PaginatorTrait};
+use sea_orm::{ColumnTrait, ConnectionTrait, DatabaseTransaction, EntityTrait, PaginatorTrait, QueryFilter, TransactionTrait};
 use serde_json::json;
 
 use crate::models::_entities::{
-    account_contacts, accounts, automation_rules, comments, contacts, documents, leads, notifications, price_books, products, quotes, support_tickets, task_reminders,
+    customer_contacts, customers, departments, finance_entries, positions, orders, organizations, project_features, projects, workspace_members, workspaces, sellers, users, automation_rules, comments, contacts, documents, leads, notifications, price_books, products, quotes, support_tickets, task_reminders,
     task_time_entries, tasks, wiki_articles,
 };
 
@@ -301,59 +302,161 @@ fn contact_count() -> usize {
     std::env::var("SEED_CONTACTS").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(DEFAULT_CONTACT_COUNT)
 }
 
-async fn empty<E: EntityTrait>(db: &DatabaseConnection) -> Result<bool>
-where
-    E::Model: Send + Sync,
-{
-    Ok(E::find().count(db).await? == 0)
+
+/// What a seed reload empties besides the users (the rest follows the foreign keys).
+pub const WIPE: &str = "TRUNCATE organizations, workspaces, leads, contacts, customers, tasks, products, price_books, quotes, support_tickets, automation_rules, comments, wiki_articles, sellers, orders, finance_entries, rate_events RESTART IDENTITY CASCADE";
+
+/// The team of "Demo shop": (slug, role in the workspace, position). The first one owns the organization.
+const DEMO_SHOP: [(&str, &str, Option<&str>); 8] = [
+    ("iron-man", "owner", Some("Director")),
+    ("black-widow", "admin", Some("Sales manager")),
+    ("hermione-granger", "admin", Some("Accountant")),
+    ("spider-man", "member", Some("Sales manager")),
+    ("hulk", "member", Some("Support specialist")),
+    ("luke-skywalker", "member", Some("Support specialist")),
+    ("lisa-simpson", "member", None),
+    ("nikola-tesla", "member", None), // in both workspaces, to try the switcher
+];
+/// The team of "Wholesale", the second client. Marge Simpson and Homer Simpson have no workspace: the first screen of a new account.
+const WHOLESALE: [(&str, &str, Option<&str>); 3] = [("doc-brown", "owner", None), ("nikola-tesla", "admin", None), ("marty-mcfly", "member", None)];
+
+/// The people of the cast by slug, as they are in the table `users`.
+struct Team(HashMap<&'static str, users::Model>);
+
+impl Team {
+    fn get(&self, slug: &str) -> &users::Model {
+        &self.0[slug]
+    }
+    fn name(&self, slug: &str) -> &str {
+        &self.get(slug).name
+    }
 }
 
-/// Fills the empty tables of the CRM with the demo data (see the module docs).
+/// Whether the demo data is there: Iron Man has an organization.
 ///
 /// # Errors
 /// When the database refuses.
-pub async fn run(ctx: &AppContext) -> Result<()> {
-    let db = &ctx.db;
-    match std::env::var("SEED").unwrap_or_default().trim() {
-        "off" => {
-            tracing::info!("seeding disabled (SEED=off)");
-            return Ok(());
+pub async fn is_loaded(db: &DatabaseConnection) -> Result<bool> {
+    let Some(owner) = users::Entity::find().filter(users::Column::Email.eq(::seed::email_of(DEMO_SHOP[0].0))).one(db).await? else { return Ok(false) };
+    Ok(organizations::Entity::find().filter(organizations::Column::OwnerId.eq(owner.id)).count(db).await? > 0)
+}
+
+/// Makes the demo data for the people of the cast, who must be in the table `users` (`loco_admin::demo`): all of it or, on an error, nothing. The texts are the same in both languages.
+///
+/// # Errors
+/// When a person of the cast is missing or the database refuses.
+pub async fn load(ctx: AppContext, _russian: bool) -> std::result::Result<(), String> {
+    load_all(&ctx.db).await.map_err(|e| e.to_string())
+}
+
+async fn load_all(db: &DatabaseConnection) -> Result<()> {
+    let tx = db.begin().await?;
+    let db = &tx;
+    db.execute_unprepared("SELECT set_config('crm.quiet', '1', true)").await?; // the demo leads start no rules
+    let mut team = Team(HashMap::new());
+    for p in ::seed::CAST {
+        let user = users::Entity::find().filter(users::Column::Email.eq(::seed::email_of(p.slug))).one(db).await?;
+        team.0.insert(p.slug, user.ok_or_else(|| Error::string(&format!("{} of the cast is not in the users", p.slug)))?);
+    }
+    let pid = workspace(db, &team, "Demo company", "Demo shop", "The demo data of AnvilCode CRM", &DEMO_SHOP).await?;
+    let list = demo_contacts(contact_count());
+    for chunk in list.chunks(250) {
+        contacts::Entity::insert_many(chunk.iter().map(|c| contacts::ActiveModel { workspace_id: Set(pid), name: Set(c.name.clone()), email: Set(c.email.clone()), company: Set(c.company.clone()), title: Set(c.title.clone()), ..Default::default() })).exec(db).await?;
+    }
+    leads_and_tasks(db, pid, &team).await?;
+    catalog(db, pid).await?;
+    support(db, pid).await?;
+    directory(db, pid).await?;
+    sales(db, pid).await?;
+    people(db, pid, &team).await?;
+    rules(db, pid, &team).await?;
+    team_hub(db, pid, &team).await?;
+    roadmap(db, pid).await?;
+
+    let wholesale = workspace(db, &team, "Northwind Traders", "Wholesale", "A second client with a team of its own", &WHOLESALE).await?;
+    for (name, industry) in [("Blue Harbor Foods", "Food"), ("Kestrel Tools", "Hardware")] {
+        customers::ActiveModel { workspace_id: Set(wholesale), name: Set(name.into()), industry: Set(industry.into()), website: Set(String::new()), phone: Set(String::new()), email: Set(String::new()), notes: Set(String::new()), ..Default::default() }.insert(db).await?;
+    }
+    tx.commit().await?;
+    Ok(())
+}
+
+/// A workspace of a new organization, owned by the first person of its team.
+async fn workspace(db: &DatabaseTransaction, team: &Team, org_name: &str, name: &str, description: &str, members: &[(&str, &str, Option<&str>)]) -> Result<i64> {
+    let org = organizations::ActiveModel { name: Set(org_name.into()), owner_id: Set(Some(team.get(members[0].0).id)), ..Default::default() }.insert(db).await?;
+    let workspace = workspaces::ActiveModel { organization_id: Set(org.id), name: Set(name.into()), description: Set(description.into()), currency: Set("RUB".into()), ..Default::default() }.insert(db).await?;
+    for (slug, role, _) in members {
+        workspace_members::ActiveModel { workspace_id: Set(workspace.id), user_id: Set(team.get(slug).id), role: Set((*role).into()), ..Default::default() }.insert(db).await?;
+    }
+    Ok(workspace.id)
+}
+
+/// The people of "Demo shop" (CRM-10): two departments with their positions, and who has which (`DEMO_SHOP`).
+async fn people(db: &DatabaseTransaction, pid: i64, team: &Team) -> Result<()> {
+    let mut by_name = HashMap::new();
+    for (dep, list) in [("Management", vec![("Director", 30_000_000_i64), ("Accountant", 16_000_000)]), ("Sales", vec![("Sales manager", 12_000_000), ("Support specialist", 9_000_000)])] {
+        let d = departments::ActiveModel { workspace_id: Set(pid), name: Set(dep.into()), ..Default::default() }.insert(db).await?;
+        for (name, salary) in list {
+            let p = positions::ActiveModel { workspace_id: Set(pid), department_id: Set(d.id), name: Set(name.into()), default_salary_minor: Set(salary), ..Default::default() }.insert(db).await?;
+            by_name.insert(name, p);
         }
-        "always" => {
-            db.execute_unprepared("TRUNCATE leads, contacts, accounts, tasks, products, price_books, quotes, support_tickets, automation_rules, comments, wiki_articles RESTART IDENTITY CASCADE").await?;
+    }
+    for (slug, _, position) in DEMO_SHOP {
+        let Some(p) = position.and_then(|name| by_name.get(name)) else { continue };
+        if let Some(m) = workspace_members::Entity::find().filter(workspace_members::Column::WorkspaceId.eq(pid)).filter(workspace_members::Column::UserId.eq(team.get(slug).id)).one(db).await? {
+            let mut am = m.into_active_model();
+            am.position_id = Set(Some(p.id));
+            am.salary_minor = Set(p.default_salary_minor);
+            am.update(db).await?;
         }
-        _ => {}
-    }
-    if empty::<contacts::Entity>(db).await? {
-        let list = demo_contacts(contact_count());
-        let n = list.len();
-        for chunk in list.chunks(250) {
-            contacts::Entity::insert_many(chunk.iter().map(|c| contacts::ActiveModel { name: Set(c.name.clone()), email: Set(c.email.clone()), company: Set(c.company.clone()), title: Set(c.title.clone()), ..Default::default() })).exec(db).await?;
-        }
-        tracing::info!(contacts = n, "seeded demo contacts");
-    }
-    if empty::<leads::Entity>(db).await? {
-        leads_and_tasks(db).await?;
-    }
-    if empty::<products::Entity>(db).await? {
-        catalog(db).await?;
-    }
-    if empty::<support_tickets::Entity>(db).await? {
-        support(db).await?;
-    }
-    if empty::<accounts::Entity>(db).await? {
-        directory(db).await?;
-    }
-    if empty::<automation_rules::Entity>(db).await? {
-        rules(db).await?;
-    }
-    if empty::<wiki_articles::Entity>(db).await? {
-        team_hub(db).await?;
     }
     Ok(())
 }
 
-async fn leads_and_tasks(db: &DatabaseConnection) -> Result<()> {
+/// Sellers, orders in every status (the paid ones book their income) and a few expenses.
+async fn sales(db: &DatabaseTransaction, pid: i64) -> Result<()> {
+    let mut sellers_made = Vec::new();
+    for (name, email, pct) in [("Olivia Hart", "olivia.hart@demo-shop.example", 5.0), ("Marcus Lee", "marcus.lee@demo-shop.example", 7.5), ("Nina Park", "nina.park@demo-shop.example", 10.0)] {
+        sellers_made.push(sellers::ActiveModel { workspace_id: Set(pid), name: Set(name.into()), email: Set(email.into()), phone: Set(String::new()), commission_percent: Set(pct), active: Set(true), ..Default::default() }.insert(db).await?);
+    }
+    let customer_ids: Vec<i64> = customers::Entity::find().filter(customers::Column::WorkspaceId.eq(pid)).all(db).await?.iter().map(|c| c.id).collect();
+    let catalog: Vec<(String, f64)> = crate::models::_entities::products::Entity::find().filter(crate::models::_entities::products::Column::WorkspaceId.eq(pid)).all(db).await?.into_iter().map(|p| (p.name, p.price)).collect();
+    let statuses = ["completed", "paid", "shipped", "new", "confirmed", "cancelled", "completed", "paid", "new", "completed", "shipped", "paid"];
+    let today = Utc::now().date_naive();
+    for (i, status) in statuses.iter().enumerate() {
+        let lines: Vec<serde_json::Value> = (0..=(i % 3))
+            .filter_map(|k| catalog.get((i + k) % catalog.len().max(1)))
+            .map(|(name, price)| json!({ "product_id": null, "name": name, "quantity": (i % 4 + 1), "unit_price": price }))
+            .collect();
+        let total: i64 = lines.iter().map(|l| (l["unit_price"].as_f64().unwrap_or(0.0) * 100.0).round() as i64 * l["quantity"].as_i64().unwrap_or(1)).sum();
+        let on = today - Duration::days((statuses.len() - i) as i64 * 9);
+        let number = format!("ORD-{:04}", i + 1);
+        let o = orders::ActiveModel {
+            workspace_id: Set(pid),
+            number: Set(number.clone()),
+            customer_id: Set(customer_ids.get(i % customer_ids.len().max(1)).copied()),
+            seller_id: Set(sellers_made.get(i % sellers_made.len()).map(|s| s.id)),
+            status: Set((*status).into()),
+            currency: Set("RUB".into()),
+            items: Set(json!(lines)),
+            total_minor: Set(total),
+            ordered_on: Set(on),
+            notes: Set(String::new()),
+            ..Default::default()
+        }
+        .insert(db)
+        .await?;
+        if matches!(*status, "paid" | "shipped" | "completed") && total > 0 {
+            finance_entries::ActiveModel { workspace_id: Set(pid), kind: Set("income".into()), amount_minor: Set(total), currency: Set("RUB".into()), category: Set("Sales".into()), note: Set(format!("Order {number}")), occurred_on: Set(on), order_id: Set(Some(o.id)), ..Default::default() }.insert(db).await?;
+        }
+    }
+    for (i, (category, note, amount)) in [("Rent", "Office rent", 90_000), ("Salaries", "Team salaries", 240_000), ("Marketing", "Ads", 30_000), ("Delivery", "Courier service", 7_600), ("Rent", "Office rent", 90_000)].iter().enumerate() {
+        finance_entries::ActiveModel { workspace_id: Set(pid), kind: Set("expense".into()), amount_minor: Set(*amount), currency: Set("RUB".into()), category: Set((*category).into()), note: Set((*note).into()), occurred_on: Set(today - Duration::days(i as i64 * 25)), ..Default::default() }.insert(db).await?;
+    }
+    Ok(())
+}
+
+async fn leads_and_tasks(db: &DatabaseTransaction, pid: i64, team: &Team) -> Result<()> {
     let rows = [
         ("Dana Whitfield", "Hooli", "New", 35, None),
         ("Marco Rossi", "Globex", "New", 42, None),
@@ -369,29 +472,29 @@ async fn leads_and_tasks(db: &DatabaseConnection) -> Result<()> {
         ("Nina Ferrari", "Oscorp", "Lost", 15, Some("No budget this year")),
     ];
     for (name, company, status, score, reason) in rows {
-        leads::ActiveModel { name: Set(name.into()), company: Set(company.into()), email: Set(format!("{}@{}.example", slug(name), slug(company))), status: Set(status.into()), qualification_score: Set(score), outcome_reason: Set(reason.map(str::to_string)), ..Default::default() }.insert(db).await?;
+        leads::ActiveModel { workspace_id: Set(pid), name: Set(name.into()), company: Set(company.into()), email: Set(format!("{}@{}.example", slug(name), slug(company))), status: Set(status.into()), qualification_score: Set(score), outcome_reason: Set(reason.map(str::to_string)), ..Default::default() }.insert(db).await?;
     }
     let today = Utc::now().date_naive();
     let rows = [
-        ("Call Dana about the pilot", "Agree on the start date and the success criteria.", "high", "todo", "Alex", -2),
-        ("Prepare the Globex proposal", "Two options: the Team plan and the Business plan.", "high", "in_progress", "Sam", 0),
-        ("Send the onboarding checklist", "", "medium", "todo", "Alex", 1),
-        ("Review Q4 pipeline", "", "medium", "in_progress", "Priya", 2),
-        ("Update the pricing sheet", "", "low", "todo", "Sam", 3),
-        ("Follow up with Stark Industries", "", "high", "todo", "Priya", 4),
-        ("Clean duplicate contacts", "", "low", "done", "Alex", -5),
-        ("Draft the renewal quote", "", "medium", "done", "Sam", -3),
-        ("Schedule the product demo", "", "medium", "todo", "Alex", 6),
-        ("Collect testimonials", "", "low", "in_progress", "Priya", 8),
+        ("Call Dana about the pilot", "Agree on the start date and the success criteria.", "high", "todo", "black-widow", -2),
+        ("Prepare the Globex proposal", "Two options: the Team plan and the Business plan.", "high", "in_progress", "spider-man", 0),
+        ("Send the onboarding checklist", "", "medium", "todo", "black-widow", 1),
+        ("Review Q4 pipeline", "", "medium", "in_progress", "hulk", 2),
+        ("Update the pricing sheet", "", "low", "todo", "spider-man", 3),
+        ("Follow up with Stark Industries", "", "high", "todo", "hulk", 4),
+        ("Clean duplicate contacts", "", "low", "done", "black-widow", -5),
+        ("Draft the renewal quote", "", "medium", "done", "spider-man", -3),
+        ("Schedule the product demo", "", "medium", "todo", "black-widow", 6),
+        ("Collect testimonials", "", "low", "in_progress", "hulk", 8),
     ];
     let mut ids = Vec::new();
     for (title, description, priority, status, assignee, days) in rows {
-        let t = tasks::ActiveModel {
+        let t = tasks::ActiveModel { workspace_id: Set(pid),
             title: Set(title.into()),
             description: Set((!description.is_empty()).then(|| description.to_string())),
             due_date: Set(Some(today + Duration::days(days))),
             priority: Set(priority.into()),
-            assignee: Set(Some(assignee.into())),
+            assignee: Set(Some(team.name(assignee).into())),
             status: Set(status.into()),
             ..Default::default()
         }
@@ -408,7 +511,7 @@ async fn leads_and_tasks(db: &DatabaseConnection) -> Result<()> {
     Ok(())
 }
 
-async fn catalog(db: &DatabaseConnection) -> Result<()> {
+async fn catalog(db: &DatabaseTransaction, pid: i64) -> Result<()> {
     let rows = [
         ("Starter plan", "PLAN-START", 29.0, "in_stock"),
         ("Team plan", "PLAN-TEAM", 99.0, "in_stock"),
@@ -423,7 +526,7 @@ async fn catalog(db: &DatabaseConnection) -> Result<()> {
     ];
     let mut made = Vec::new();
     for (name, sku, price, stock) in rows {
-        made.push(products::ActiveModel { name: Set(name.into()), sku: Set(sku.into()), description: Set(format!("{name} from the AnvilCode CRM catalog.")), price: Set(price), stock_status: Set(stock.into()), ..Default::default() }.insert(db).await?);
+        made.push(products::ActiveModel { workspace_id: Set(pid), name: Set(name.into()), sku: Set(sku.into()), description: Set(format!("{name} from the AnvilCode CRM catalog.")), price: Set(price), stock_status: Set(stock.into()), ..Default::default() }.insert(db).await?);
     }
     let entry = |i: usize, tiers: serde_json::Value| json!({ "product_id": made[i].id.to_string(), "sku": made[i].sku, "name": made[i].name, "tiers": tiers });
     let plans = json!([
@@ -433,7 +536,7 @@ async fn catalog(db: &DatabaseConnection) -> Result<()> {
         entry(5, json!([{ "min_quantity": 1, "unit_price_minor": 49000 }])),
     ]);
     let (a, b, c) = (made[0].id.to_string(), made[1].id.to_string(), made[5].id.to_string());
-    price_books::ActiveModel {
+    price_books::ActiveModel { workspace_id: Set(pid),
         name: Set("Standard plans (USD)".into()),
         currency: Set("USD".into()),
         entries: Set(plans),
@@ -442,7 +545,7 @@ async fn catalog(db: &DatabaseConnection) -> Result<()> {
     }
     .insert(db)
     .await?;
-    price_books::ActiveModel {
+    price_books::ActiveModel { workspace_id: Set(pid),
         name: Set("Services (EUR)".into()),
         currency: Set("EUR".into()),
         entries: Set(json!([entry(3, json!([{ "min_quantity": 1, "unit_price_minor": 115_000 }, { "min_quantity": 3, "unit_price_minor": 99_000 }])), entry(4, json!([{ "min_quantity": 1, "unit_price_minor": 320_000 }]))])),
@@ -452,7 +555,7 @@ async fn catalog(db: &DatabaseConnection) -> Result<()> {
     .insert(db)
     .await?;
 
-    let quote = |n: &str, who: &str, mail: &str, status: &str, lines: serde_json::Value, total: i64, valid: Option<&str>, notes: Option<&str>| quotes::ActiveModel {
+    let quote = |n: &str, who: &str, mail: &str, status: &str, lines: serde_json::Value, total: i64, valid: Option<&str>, notes: Option<&str>| quotes::ActiveModel { workspace_id: Set(pid),
         quote_number: Set(n.into()),
         customer_name: Set(who.into()),
         customer_email: Set(mail.into()),
@@ -467,12 +570,12 @@ async fn catalog(db: &DatabaseConnection) -> Result<()> {
     let q1 = quote("Q-DEMO0001", "Globex", "procurement@globex.example", "Sent", json!([{ "description": "Business plan, 12 months", "quantity": 12, "unit_price_minor": 24900 }, { "description": "Onboarding workshop", "quantity": 1, "unit_price_minor": 125_000 }]), 423_800, Some("30 days"), Some("Payment within 14 days of the invoice.")).insert(db).await?;
     quote("Q-DEMO0002", "Hooli", "legal@hooli.example", "Draft", json!([{ "description": "Team plan, 10 seats", "quantity": 10, "unit_price_minor": 9900 }]), 99_000, None, None).insert(db).await?;
     quote("Q-DEMO0003", "Initech", "peter@initech.example", "Accepted", json!([{ "description": "Data migration", "quantity": 1, "unit_price_minor": 340_000 }, { "description": "Priority support", "quantity": 2, "unit_price_minor": 49_000 }]), 438_000, Some("Accepted on signing"), None).insert(db).await?;
-    documents::ActiveModel { quote_id: Set(Some(q1.id)), title: Set("Globex order form".into()), content: Set("Order form for the Business plan.\n\nTerm: 12 months. Billing: annual in advance. Support: business hours.".into()), status: Set("Draft".into()), ..Default::default() }.insert(db).await?;
-    documents::ActiveModel { quote_id: Set(None), title: Set("Onboarding checklist".into()), content: Set("1. Create the workspace.\n2. Invite the team.\n3. Import the contacts.\n4. Schedule the kickoff call.".into()), status: Set("Final".into()), ..Default::default() }.insert(db).await?;
+    documents::ActiveModel { workspace_id: Set(pid), quote_id: Set(Some(q1.id)), title: Set("Globex order form".into()), content: Set("Order form for the Business plan.\n\nTerm: 12 months. Billing: annual in advance. Support: business hours.".into()), status: Set("Draft".into()), ..Default::default() }.insert(db).await?;
+    documents::ActiveModel { workspace_id: Set(pid), quote_id: Set(None), title: Set("Onboarding checklist".into()), content: Set("1. Create the workspace.\n2. Invite the team.\n3. Import the contacts.\n4. Schedule the kickoff call.".into()), status: Set("Final".into()), ..Default::default() }.insert(db).await?;
     Ok(())
 }
 
-async fn support(db: &DatabaseConnection) -> Result<()> {
+async fn support(db: &DatabaseTransaction, pid: i64) -> Result<()> {
     let rows = [
         ("Cannot reset my password", "The reset email never arrives.", "high", "open"),
         ("Invoice shows the wrong VAT", "Please reissue invoice 1042.", "medium", "in_progress"),
@@ -484,12 +587,12 @@ async fn support(db: &DatabaseConnection) -> Result<()> {
         ("Need an API key", "Requesting a key for the sandbox.", "medium", "resolved"),
     ];
     for (title, description, priority, status) in rows {
-        support_tickets::ActiveModel { title: Set(title.into()), description: Set(description.into()), priority: Set(priority.into()), status: Set(status.into()), ..Default::default() }.insert(db).await?;
+        support_tickets::ActiveModel { workspace_id: Set(pid), title: Set(title.into()), description: Set(description.into()), priority: Set(priority.into()), status: Set(status.into()), ..Default::default() }.insert(db).await?;
     }
     Ok(())
 }
 
-async fn directory(db: &DatabaseConnection) -> Result<()> {
+async fn directory(db: &DatabaseTransaction, pid: i64) -> Result<()> {
     let rows = [
         ("Hooli", "Technology", "https://hooli.example", "+1 415 555 0101"),
         ("Globex", "Manufacturing", "https://globex.example", "+1 212 555 0102"),
@@ -502,53 +605,104 @@ async fn directory(db: &DatabaseConnection) -> Result<()> {
     ];
     let mut made = Vec::new();
     for (name, industry, website, phone) in rows {
-        made.push(accounts::ActiveModel { name: Set(name.into()), industry: Set(industry.into()), website: Set(website.into()), phone: Set(phone.into()), ..Default::default() }.insert(db).await?);
+        made.push(customers::ActiveModel { workspace_id: Set(pid), name: Set(name.into()), industry: Set(industry.into()), website: Set(website.into()), phone: Set(phone.into()), ..Default::default() }.insert(db).await?);
     }
     let people = [(0, "Dana Whitfield", "Head of Operations", "+1 415 555 0111"), (0, "Gavin Belson", "Chief Executive", "+1 415 555 0112"), (1, "Marco Rossi", "Procurement Lead", "+1 212 555 0121"), (2, "Peter Gibbons", "Engineering Manager", "+1 512 555 0131"), (3, "Pepper Potts", "Chief Operating Officer", "+1 310 555 0141")];
     for (i, name, title, phone) in people {
         let email = format!("{}@{}.example", slug(name), slug(&made[i].name));
-        account_contacts::ActiveModel { account_id: Set(made[i].id), name: Set(name.into()), email: Set(email), title: Set(title.into()), phone: Set(phone.into()), ..Default::default() }.insert(db).await?;
+        customer_contacts::ActiveModel { customer_id: Set(made[i].id), name: Set(name.into()), email: Set(email), title: Set(title.into()), phone: Set(phone.into()), ..Default::default() }.insert(db).await?;
     }
     Ok(())
 }
 
-async fn rules(db: &DatabaseConnection) -> Result<()> {
+async fn rules(db: &DatabaseTransaction, pid: i64, team: &Team) -> Result<()> {
+    let hot = format!("Assign hot leads to {}", team.name("black-widow"));
     let rows = [
-        ("Assign hot leads to Alex", "qualification_score", "greater_than", "80", "assign_owner", "alex", true),
+        (hot.as_str(), "qualification_score", "greater_than", "80", "assign_owner", "black-widow", true),
         ("Qualify well scored new leads", "qualification_score", "greater_than", "60", "set_lead_status", "Qualified", true),
         ("Follow up on lost leads", "lead_status", "equals", "Lost", "create_task", "Call to learn why the deal was lost", false),
         ("Review stalled proposals", "lead_status", "equals", "Proposal", "create_task", "Check the proposal status", false),
     ];
     for (name, field, op, value, kind, action, enabled) in rows {
-        automation_rules::ActiveModel { name: Set(name.into()), cond_field: Set(field.into()), cond_operator: Set(op.into()), cond_value: Set(value.into()), action_kind: Set(kind.into()), action_value: Set(action.into()), enabled: Set(enabled), ..Default::default() }.insert(db).await?;
+        automation_rules::ActiveModel { workspace_id: Set(pid), name: Set(name.into()), cond_field: Set(field.into()), cond_operator: Set(op.into()), cond_value: Set(value.into()), action_kind: Set(kind.into()), action_value: Set(action.into()), enabled: Set(enabled), ..Default::default() }.insert(db).await?;
     }
     Ok(())
 }
 
-async fn team_hub(db: &DatabaseConnection) -> Result<()> {
+/// A project with its roadmap: the site and the phone app of a shop, features in every state. The same in frontend/server/db/seed.ts.
+async fn roadmap(db: &DatabaseTransaction, pid: i64) -> Result<()> {
+    let project = projects::ActiveModel {
+        workspace_id: Set(pid),
+        name: Set("Online store".into()),
+        website: Set("https://store.example".into()),
+        description: Set("The site and the phone app of the shop.".into()),
+        next_steps: Set(json!(["Release the saved addresses", "Build the wish list in the phone app", "Write a browser test for the search"])),
+        ..Default::default()
+    }
+    .insert(db)
+    .await?;
+    // (group, name, description, web, phone, web release, phone release, tests, missing, test files)
+    let rows = [
+        ("Catalog", "Product pages", "Photos, the price, the stock and similar products.", "done", "done", "production", "production", "e2e", "", "e2e/product.spec.ts"),
+        ("Catalog", "Search", "Search by name with filters by price and category.", "done", "partial", "production", "production", "api", "The phone app has no filters", "api/search.test.ts"),
+        ("Catalog", "Wish list", "A customer keeps products for later.", "done", "missing", "staging", "none", "e2e", "Not in the phone app yet", "e2e/wish-list.spec.ts"),
+        ("Orders", "Cart and checkout", "The cart, the delivery and the payment.", "done", "done", "production", "production", "e2e", "", "e2e/checkout.spec.ts"),
+        ("Orders", "Saved addresses", "A customer picks an address of an earlier order.", "done", "missing", "local", "none", "none", "Not in the phone app yet", ""),
+        ("Orders", "Returns", "A customer asks to return an order and follows the answer.", "missing", "missing", "none", "none", "none", "The rules of a return are not decided", ""),
+        ("Administration", "Stock import", "The stock comes from a file once a day.", "partial", "na", "staging", "none", "api", "Errors of the file are not shown", "api/import.test.ts"),
+    ];
+    let list = |s: &str| if s.is_empty() { json!([]) } else { json!([s]) };
+    for (i, (group, name, description, web, phone, web_release, phone_release, tests, missing, file)) in rows.into_iter().enumerate() {
+        project_features::ActiveModel {
+            workspace_id: Set(pid),
+            project_id: Set(project.id),
+            position: Set(i32::try_from(i).unwrap_or_default()),
+            group_name: Set(group.into()),
+            name: Set(name.into()),
+            description: Set(description.into()),
+            web: Set(web.into()),
+            phone: Set(phone.into()),
+            web_release: Set(web_release.into()),
+            phone_release: Set(phone_release.into()),
+            tests: Set(tests.into()),
+            rerun: Set(name == "Wish list"),
+            missing: Set(list(missing)),
+            tasks: Set(json!([])),
+            test_files: Set(list(file)),
+            ..Default::default()
+        }
+        .insert(db)
+        .await?;
+    }
+    Ok(())
+}
+
+async fn team_hub(db: &DatabaseTransaction, pid: i64, team: &Team) -> Result<()> {
     let now = Utc::now();
     let articles = [
-        ("How we qualify a lead", "The score, the stages and when a lead is closed.", "A lead starts as New with a score of 0.\n\nRaise the score as we learn more about the budget, the need and the timing. Above 60 the lead is Qualified; a proposal is sent once the need is clear.\n\nWon and Lost leads always carry a reason: it is the best material for the next review of the pipeline.", "alex", "Alex Morgan", 5),
-        ("Support response times", "What \"first reply\" means for every priority.", "High priority tickets get a first reply within 2 hours, medium within one working day, low within three.\n\nA ticket is resolved when the customer confirms it, and closed after a week without an answer.", "sam", "Sam Lee", 3),
-        ("Writing a quote", "Lines, totals, validity and notes.", "Use the price book for the currency of the customer. The total is the sum of quantity times unit price over the lines.\n\nMention the validity of the offer and the payment terms in the notes.", "alex", "Alex Morgan", 1),
+        ("How we qualify a lead", "The score, the stages and when a lead is closed.", "A lead starts as New with a score of 0.\n\nRaise the score as we learn more about the budget, the need and the timing. Above 60 the lead is Qualified; a proposal is sent once the need is clear.\n\nWon and Lost leads always carry a reason: it is the best material for the next review of the pipeline.", "black-widow", 5),
+        ("Support response times", "What \"first reply\" means for every priority.", "High priority tickets get a first reply within 2 hours, medium within one working day, low within three.\n\nA ticket is resolved when the customer confirms it, and closed after a week without an answer.", "spider-man", 3),
+        ("Writing a quote", "Lines, totals, validity and notes.", "Use the price book for the currency of the customer. The total is the sum of quantity times unit price over the lines.\n\nMention the validity of the offer and the payment terms in the notes.", "black-widow", 1),
     ];
-    for (title, summary, body, id, name, days) in articles {
-        wiki_articles::ActiveModel { title: Set(title.into()), summary: Set(summary.into()), body: Set(body.into()), author_id: Set(id.into()), author_name: Set(name.into()), updated_at: Set((now - Duration::days(days)).fixed_offset()), ..Default::default() }.insert(db).await?;
+    // the author ids and the @mentions are the handles of the people (the part of the e-mail before the @), which are their slugs
+    for (title, summary, body, author, days) in articles {
+        wiki_articles::ActiveModel { workspace_id: Set(pid), title: Set(title.into()), summary: Set(summary.into()), body: Set(body.into()), author_id: Set(author.into()), author_name: Set(team.name(author).into()), updated_at: Set((now - Duration::days(days)).fixed_offset()), ..Default::default() }.insert(db).await?;
     }
-    let first_task = tasks::Entity::find().one(db).await?.map(|t| t.id.to_string()).unwrap_or_else(|| "1".into());
-    let first_contact = contacts::Entity::find().one(db).await?.map(|c| c.id.to_string()).unwrap_or_else(|| "1".into());
+    let first_task = tasks::Entity::find().filter(tasks::Column::WorkspaceId.eq(pid)).one(db).await?.map(|t| t.id.to_string()).unwrap_or_else(|| "1".into());
+    let first_contact = contacts::Entity::find().filter(contacts::Column::WorkspaceId.eq(pid)).one(db).await?.map(|c| c.id.to_string()).unwrap_or_else(|| "1".into());
     let rows = [
-        ("task", first_task.clone(), "sam", "Sam Lee", "@user can you take the call with Dana? I will prepare the pilot plan.", 120),
-        ("task", first_task, "alex", "Alex Morgan", "Done with the questionnaire, @sam and @admin please review.", 60),
-        ("contact", first_contact, "sam", "Sam Lee", "Met them at the conference, interested in the Team plan. @user", 30),
-        ("deal", "Globex".into(), "alex", "Alex Morgan", "The Globex deal waits for legal; nothing to do for now.", 10),
+        ("task", first_task.clone(), "spider-man", "@iron-man can you take the call with Dana? I will prepare the pilot plan.", 120),
+        ("task", first_task, "black-widow", "Done with the questionnaire, @spider-man and @hermione-granger please review.", 60),
+        ("contact", first_contact, "spider-man", "Met them at the conference, interested in the Team plan. @iron-man", 30),
+        ("deal", "Globex".into(), "black-widow", "The Globex deal waits for legal; nothing to do for now.", 10),
     ];
-    for (entity_type, entity_id, author_id, author_name, body, minutes) in rows {
+    for (entity_type, entity_id, author_id, body, minutes) in rows {
+        let author_name = team.name(author_id);
         let at = (now - Duration::minutes(minutes)).fixed_offset();
         let mentions = crate::services::team_hub::mentions_in(body);
-        let c = comments::ActiveModel { entity_type: Set(entity_type.into()), entity_id: Set(entity_id), author_id: Set(author_id.into()), author_name: Set(author_name.into()), body: Set(body.into()), mentions: Set(json!(mentions)), created_at: Set(at), ..Default::default() }.insert(db).await?;
+        let c = comments::ActiveModel { workspace_id: Set(pid), entity_type: Set(entity_type.into()), entity_id: Set(entity_id), author_id: Set(author_id.into()), author_name: Set(author_name.into()), body: Set(body.into()), mentions: Set(json!(mentions)), created_at: Set(at), ..Default::default() }.insert(db).await?;
         for target in mentions.into_iter().filter(|m| m != author_id) {
-            notifications::ActiveModel {
+            notifications::ActiveModel { workspace_id: Set(pid),
                 user_id: Set(target),
                 actor_id: Set(author_id.into()),
                 actor_name: Set(author_name.into()),

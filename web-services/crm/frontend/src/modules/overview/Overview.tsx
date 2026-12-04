@@ -1,16 +1,18 @@
 // The first screen (legacy: pages/dashboard.rs): the open leads, tasks and tickets, the contacts, the leads by stage and the latest tasks, from GET /api/crm/overview.
 import { Link } from '@tanstack/react-router'
-import { Contact, LifeBuoy, ListChecks, Users } from 'lucide-react'
+import { Building2, Contact, LifeBuoy, ListChecks, ShoppingCart, Users } from 'lucide-react'
 import type { Overview as OverviewData } from '../../../shared/schemas'
 import { BarChart, Card, CardContent, CardHeader, EmptyState, Loading, LoadError, PageHeader, StatCard, StatGrid } from '../../components/ui/kit'
 import { useCrm } from '../../core/crm'
 import { tr } from '../../core/i18n'
+import { useCurrentWorkspace } from '../../core/workspace'
 
 export function Overview() {
   const q = useCrm<OverviewData>('/overview')
+  const workspace = useCurrentWorkspace().workspace
   return (
     <>
-      <PageHeader title={tr('Overview')} description={tr('A live summary of leads, tasks, contacts and support.')} />
+      <PageHeader title={workspace?.name ?? tr('Overview')} description={tr('A live summary of customers, orders, leads, tasks and support in this workspace.')} />
       {q.isPending ? (
         <Loading what="overview" />
       ) : q.error ? (
@@ -18,6 +20,8 @@ export function Overview() {
       ) : (
         <div className="stack" data-testid="overview">
           <StatGrid>
+            <StatCard testid="stat-customers" label={tr('Customers')} value={q.data.customers} icon={<Building2 size={18} />} />
+            <StatCard testid="stat-open-orders" label={tr('Open orders')} value={q.data.open_orders} icon={<ShoppingCart size={18} />} tone="orange" />
             <StatCard testid="stat-open-leads" label={tr('Open leads')} value={q.data.open_leads} icon={<Users size={18} />} />
             <StatCard testid="stat-open-tasks" label={tr('Open tasks')} value={q.data.open_tasks} icon={<ListChecks size={18} />} tone="teal" />
             <StatCard testid="stat-contacts" label={tr('Contacts')} value={q.data.contacts} icon={<Contact size={18} />} tone="info" />

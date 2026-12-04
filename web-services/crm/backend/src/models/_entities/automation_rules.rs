@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 pub struct Model {
     #[sea_orm(primary_key)]
     pub id: i64,
+    pub workspace_id: i64,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
     pub name: String,
@@ -17,6 +18,8 @@ pub struct Model {
     pub action_kind: String,
     pub action_value: String,
     pub enabled: bool,
+    pub trigger_kind: String,
+    pub trigger_days: i32,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

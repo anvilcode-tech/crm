@@ -139,16 +139,16 @@ fn quote_status(status: &str) -> ApiResult<String> {
     Ok(status.to_string())
 }
 
-async fn find_quote(db: &DatabaseConnection, id: &str) -> ApiResult<quotes::Model> {
-    quotes::Entity::find_by_id(id_of(id, "Quote")?).one(db).await?.ok_or_else(|| ApiError::missing("Quote"))
+async fn find_quote(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<quotes::Model> {
+    quotes::Entity::find_by_id(id_of(id, "Quote")?).one(db).await?.filter(|r| r.workspace_id == pid).ok_or_else(|| ApiError::missing("Quote"))
 }
 
-pub async fn list_quotes(db: &DatabaseConnection) -> ApiResult<Vec<Value>> {
-    Ok(quotes::Entity::find().order_by_asc(quotes::Column::Id).all(db).await?.iter().map(quote_view).collect())
+pub async fn list_quotes(db: &DatabaseConnection, pid: i64) -> ApiResult<Vec<Value>> {
+    Ok(quotes::Entity::find().filter(quotes::Column::WorkspaceId.eq(pid)).order_by_asc(quotes::Column::Id).all(db).await?.iter().map(quote_view).collect())
 }
 
-pub async fn get_quote(db: &DatabaseConnection, id: &str) -> ApiResult<Value> {
-    Ok(quote_view(&find_quote(db, id).await?))
+pub async fn get_quote(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<Value> {
+    Ok(quote_view(&find_quote(db, pid, id).await?))
 }
 
 /// `Q-` and the first 8 characters of a random id, upper case.
@@ -157,9 +157,9 @@ pub fn new_quote_number() -> String {
     format!("Q-{}", uuid::Uuid::new_v4().simple().to_string()[..8].to_ascii_uppercase())
 }
 
-pub async fn create_quote(db: &DatabaseConnection, input: QuoteInput) -> ApiResult<Value> {
+pub async fn create_quote(db: &DatabaseConnection, pid: i64, input: QuoteInput) -> ApiResult<Value> {
     let f = quote_fields(&input.customer_name, &input.customer_email, &input.currency, input.line_items, input.valid_until, input.notes)?;
-    let row = quotes::ActiveModel {
+    let row = quotes::ActiveModel { workspace_id: Set(pid),
         quote_number: Set(new_quote_number()),
         customer_name: Set(f.customer_name),
         customer_email: Set(f.customer_email),
@@ -177,10 +177,10 @@ pub async fn create_quote(db: &DatabaseConnection, input: QuoteInput) -> ApiResu
 }
 
 /// Replaces every editable field; the quote number is kept.
-pub async fn replace_quote(db: &DatabaseConnection, id: &str, input: QuoteReplace) -> ApiResult<Value> {
+pub async fn replace_quote(db: &DatabaseConnection, pid: i64, id: &str, input: QuoteReplace) -> ApiResult<Value> {
     let status = quote_status(&input.status)?;
     let f = quote_fields(&input.customer_name, &input.customer_email, &input.currency, input.line_items, input.valid_until, input.notes)?;
-    let mut am = find_quote(db, id).await?.into_active_model();
+    let mut am = find_quote(db, pid, id).await?.into_active_model();
     am.customer_name = Set(f.customer_name);
     am.customer_email = Set(f.customer_email);
     am.currency = Set(f.currency);
@@ -193,18 +193,18 @@ pub async fn replace_quote(db: &DatabaseConnection, id: &str, input: QuoteReplac
     Ok(quote_view(&am.update(db).await?))
 }
 
-pub async fn patch_quote(db: &DatabaseConnection, id: &str, input: QuotePatch) -> ApiResult<Value> {
+pub async fn patch_quote(db: &DatabaseConnection, pid: i64, id: &str, input: QuotePatch) -> ApiResult<Value> {
     let status = quote_status(&input.status)?;
-    let mut am = find_quote(db, id).await?.into_active_model();
+    let mut am = find_quote(db, pid, id).await?.into_active_model();
     am.status = Set(status);
     am.updated_at = Set(chrono::Utc::now().fixed_offset());
     Ok(quote_view(&am.update(db).await?))
 }
 
 /// Refuses to delete a quote that still has documents attached to it.
-pub async fn delete_quote(db: &DatabaseConnection, id: &str) -> ApiResult<()> {
-    let row = find_quote(db, id).await?;
-    if documents::Entity::find().filter(documents::Column::QuoteId.eq(row.id)).count(db).await? > 0 {
+pub async fn delete_quote(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<()> {
+    let row = find_quote(db, pid, id).await?;
+    if documents::Entity::find().filter(documents::Column::WorkspaceId.eq(pid)).filter(documents::Column::QuoteId.eq(row.id)).count(db).await? > 0 {
         return Err(ApiError::bad_request("Delete the documents linked to this quote first"));
     }
     quotes::Entity::delete_by_id(row.id).exec(db).await?;
@@ -224,41 +224,41 @@ fn title_and_content(title: &str, content: &str) -> ApiResult<(String, String)> 
     Ok((title.to_string(), content.to_string()))
 }
 
-async fn find_document(db: &DatabaseConnection, id: &str) -> ApiResult<documents::Model> {
-    documents::Entity::find_by_id(id_of(id, "Document")?).one(db).await?.ok_or_else(|| ApiError::missing("Document"))
+async fn find_document(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<documents::Model> {
+    documents::Entity::find_by_id(id_of(id, "Document")?).one(db).await?.filter(|r| r.workspace_id == pid).ok_or_else(|| ApiError::missing("Document"))
 }
 
-pub async fn list_documents(db: &DatabaseConnection) -> ApiResult<Vec<Value>> {
-    Ok(documents::Entity::find().order_by_asc(documents::Column::Id).all(db).await?.iter().map(document_view).collect())
+pub async fn list_documents(db: &DatabaseConnection, pid: i64) -> ApiResult<Vec<Value>> {
+    Ok(documents::Entity::find().filter(documents::Column::WorkspaceId.eq(pid)).order_by_asc(documents::Column::Id).all(db).await?.iter().map(document_view).collect())
 }
 
-pub async fn get_document(db: &DatabaseConnection, id: &str) -> ApiResult<Value> {
-    Ok(document_view(&find_document(db, id).await?))
+pub async fn get_document(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<Value> {
+    Ok(document_view(&find_document(db, pid, id).await?))
 }
 
-pub async fn create_document(db: &DatabaseConnection, input: DocumentCreate) -> ApiResult<Value> {
+pub async fn create_document(db: &DatabaseConnection, pid: i64, input: DocumentCreate) -> ApiResult<Value> {
     let (title, content) = title_and_content(&input.title, &input.content)?;
     let quote_id = match opt(input.quote_id) {
         None => None,
         Some(id) => {
             let linked = match id.parse::<i64>() {
-                Ok(n) => quotes::Entity::find_by_id(n).one(db).await?,
+                Ok(n) => quotes::Entity::find_by_id(n).one(db).await?.filter(|r| r.workspace_id == pid),
                 Err(_) => None,
             };
             Some(linked.ok_or_else(|| ApiError::bad_request("The linked quote does not exist"))?.id)
         }
     };
-    let row = documents::ActiveModel { quote_id: Set(quote_id), title: Set(title), content: Set(content), status: Set("Draft".into()), ..Default::default() }.insert(db).await?;
+    let row = documents::ActiveModel { workspace_id: Set(pid), quote_id: Set(quote_id), title: Set(title), content: Set(content), status: Set("Draft".into()), ..Default::default() }.insert(db).await?;
     Ok(document_view(&row))
 }
 
-pub async fn update_document(db: &DatabaseConnection, id: &str, input: DocumentUpdate) -> ApiResult<Value> {
+pub async fn update_document(db: &DatabaseConnection, pid: i64, id: &str, input: DocumentUpdate) -> ApiResult<Value> {
     let (title, content) = title_and_content(&input.title, &input.content)?;
     let status = input.status.trim();
     if !DOCUMENT_STATUSES.contains(&status) {
         return Err(ApiError::bad_request(format!("Status must be one of: {}", DOCUMENT_STATUSES.join(", "))));
     }
-    let mut am = find_document(db, id).await?.into_active_model();
+    let mut am = find_document(db, pid, id).await?.into_active_model();
     am.title = Set(title);
     am.content = Set(content);
     am.status = Set(status.to_string());
@@ -266,8 +266,8 @@ pub async fn update_document(db: &DatabaseConnection, id: &str, input: DocumentU
     Ok(document_view(&am.update(db).await?))
 }
 
-pub async fn delete_document(db: &DatabaseConnection, id: &str) -> ApiResult<()> {
-    let row = find_document(db, id).await?;
+pub async fn delete_document(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<()> {
+    let row = find_document(db, pid, id).await?;
     documents::Entity::delete_by_id(row.id).exec(db).await?;
     Ok(())
 }

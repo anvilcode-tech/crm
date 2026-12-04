@@ -19,6 +19,14 @@ pub async fn sign_up(request: &TestServer, ctx: &AppContext, email: &str) -> Str
     sign_in(request, email, PASSWORD).await
 }
 
+/// A client of the SaaS: signs up and creates a first workspace (the data routes work inside a workspace); the token.
+pub async fn sign_up_client(request: &TestServer, ctx: &AppContext, email: &str) -> String {
+    let t = sign_up(request, ctx, email).await;
+    let (status, _) = send(request, &t, "POST", "/api/crm/workspaces", Some(json!({ "name": "Main" }))).await;
+    assert_eq!(status, 201, "the first workspace");
+    t
+}
+
 pub async fn sign_in(request: &TestServer, email: &str, password: &str) -> String {
     let res = request.post("/api/auth/login").json(&json!({ "email": email, "password": password })).await;
     assert_eq!(res.status_code(), 200, "sign in");

@@ -7,7 +7,7 @@
 #
 # Run it with LOCO_ENV=production and the settings of config/production.yaml: DATABASE_URL, REDIS_URL, JWT_SECRET (a long random string, 32+ characters: a shorter one stops the start with a clear message), HOST (the public https address: the links of the mails and the
 # canonical links of the pages), MAILER_HOST / MAILER_PORT / MAILER_USER / MAILER_PASSWORD. The tables are migrated at the start (DB_AUTO_MIGRATE, default true).
-# Optional: LOGIN_RATE_EMAIL / LOGIN_RATE_IP / LOGIN_RATE_WINDOW / LOGIN_RATE_SIGNUP_IP / LOGIN_RATE_SIGNUP_WINDOW (sign in and sign up limits, on in production by default), FORGOT_LIMIT_EMAIL / FORGOT_LIMIT_IP, LOCALES, ADMIN_EMAIL / ADMIN_PASSWORD (the administrator account), TG_BOT_API_KEY / TG_BOT_ID (the Telegram message of a demo request).
+# Optional: LOGIN_RATE_EMAIL / LOGIN_RATE_IP / LOGIN_RATE_WINDOW / LOGIN_RATE_SIGNUP_IP / LOGIN_RATE_SIGNUP_WINDOW (sign in and sign up limits, on in production by default), FORGOT_LIMIT_EMAIL / FORGOT_LIMIT_IP, LOCALES, SIGNUP (`invited`: only an invited address may sign up), APP_ADMIN_LOGIN / APP_ADMIN_PASSWORD (the administrator account), TG_BOT_API_KEY / TG_BOT_ID (the Telegram message of a demo request).
 # The React app (the cabinet at /app) is the other image, web-services/crm/frontend/Dockerfile; traefik sends /api, /static and the public pages here and /app there.
 ARG RUST_TAG=1-bookworm
 ARG RUNTIME_TAG=bookworm-slim

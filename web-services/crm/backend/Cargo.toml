@@ -17,7 +17,9 @@ loco-rs = { workspace = true , features = ["worker_redis"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1" }
 tokio = { version = "1.45", default-features = false, features = [
+  "net",
   "rt-multi-thread",
+  "time",
 ] }
 async-trait = { version = "0.1" }
 axum = { version = "0.8" }
@@ -26,6 +28,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 regex = { version = "1.11" }
 migration = { path = "migration" }
 loco_admin = { path = "../../../packages/cargo/loco_admin" } # the shared /api/admin (resolves in the dev container too: ../packages is mounted at /packages)
+seed = { path = "../../../packages/cargo/seed" } # the people of the cast, the owners of the demo data (src/seed.rs)
 observability = { path = "../../../packages/cargo/observability", features = ["loco"] } # JSON logs with trace ids, OTLP traces and RED metrics (the same in every service)
 sea-orm = { version = "2.0", features = [
   "sqlx-sqlite",
@@ -41,7 +44,10 @@ unic-langid = { version = "0.9", features = ["macros"] }
 tera = "2.4"
 uuid = { version = "1.6", features = ["v4"] }
 include_dir = { version = "0.7" }
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] } # the Telegram message of the demo request
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] } # Telegram and the webhooks of the automation, the demo request
+hmac = { version = "0.12" } # the signature of a webhook
+sha2 = { version = "0.10" }
+hex = { version = "0.4" }
 
 [[bin]]
 name = "crm-cli"

@@ -91,3 +91,57 @@ async fn the_demo_request_form_answers_a_status_fragment() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn blog_about_and_contacts_are_rendered() {
+    request::<App, _, _>(|request, _ctx| async move {
+        let blog = request.get("/blog").await;
+        assert_eq!(blog.status_code(), 200);
+        let html = blog.text();
+        assert!(html.contains("data-testid=\"blog-list\""), "the list of articles");
+        assert!(html.contains("href=\"/blog/one-place-for-customers-and-orders\""), "a link to an article");
+        assert!(html.contains("application/ld+json"), "structured data");
+        assert!(!html.contains("{{") && !html.contains("{%"), "no template tag is left");
+
+        let article = request.get("/blog/moving-off-spreadsheets").await;
+        assert_eq!(article.status_code(), 200);
+        let html = article.text();
+        assert!(html.contains("data-slug=\"moving-off-spreadsheets\""));
+        assert!(html.contains("Moving off spreadsheets"), "the title");
+        assert!(html.contains("rel=\"canonical\" href=\"") && html.contains("/blog/moving-off-spreadsheets\""), "canonical");
+        assert!(!html.contains("blog-3-"), "every text of the body has a translation");
+        let ru = request.get("/blog/moving-off-spreadsheets?lang=ru").await.text();
+        assert!(ru.contains("lang=\"ru\"") && !ru.contains("Moving off spreadsheets"), "the article follows the language");
+        assert_eq!(request.get("/blog/no-such-article").await.status_code(), 404);
+
+        let about = request.get("/about").await;
+        assert_eq!(about.status_code(), 200);
+        assert!(about.text().contains("https://github.com/anvilcode-tech/crm"), "the source link");
+        assert!(about.text().contains("data-testid=\"about-studio\""), "the studio link");
+
+        let contacts = request.get("/contacts").await;
+        assert_eq!(contacts.status_code(), 200);
+        let html = contacts.text();
+        assert!(html.contains("hx-post=\"/demo-request\""), "the demo form");
+        assert!(html.contains("mailto:info@anvilcode.tech"), "the mail address");
+
+        let home = request.get("/").await.text();
+        for path in ["/blog", "/about", "/contacts"] {
+            assert!(home.contains(&format!("href=\"{path}\"")), "the nav links to {path}");
+        }
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn sitemap_lists_the_new_pages() {
+    request::<App, _, _>(|request, _ctx| async move {
+        let map = request.get("/sitemap.xml").await.text();
+        for path in ["/compare</loc>", "/blog</loc>", "/about</loc>", "/contacts</loc>", "/blog/one-project-per-client</loc>"] {
+            assert!(map.contains(path), "{path} in the sitemap");
+        }
+    })
+    .await;
+}

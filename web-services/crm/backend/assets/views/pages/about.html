@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{# The about page (/about, CRM-7): who makes AnvilCode CRM, the mission and the principles. Texts: site.ftl. #}
+{% block title %}{{ t(key="about-title", lang=lang) }}{% endblock title %}
+{% block description %}{{ t(key="about-lead", lang=lang) }}{% endblock description %}
+{% block seo %}
+<link rel="canonical" href="{{ site_url }}/about">
+{% endblock seo %}
+{% block content %}
+<section class="hero ruled hero--short">
+  <div class="container hero__inner">
+    <p class="eyebrow">{{ t(key="about-eyebrow", lang=lang) }}</p>
+    <h1>{{ t(key="about-heading", lang=lang) }}</h1>
+    <p class="lead">{{ t(key="about-lead", lang=lang) }}</p>
+  </div>
+</section>
+
+<section class="section" id="maker">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">{{ t(key="about-maker-eyebrow", lang=lang) }}</p>
+      <h2>{{ t(key="about-maker-title", lang=lang) }}</h2>
+    </div>
+    <div class="split__text">
+      <p>{{ t(key="about-maker-1", lang=lang) }}</p>
+      <p>{{ t(key="about-maker-2", lang=lang) }}</p>
+      <a class="button button--outline" href="{{ studio_url }}" data-testid="about-studio">{{ t(key="about-maker-link", lang=lang) }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--soft" id="mission">
+  <div class="container">
+    <p class="eyebrow">{{ t(key="about-mission-eyebrow", lang=lang) }}</p>
+    <h2>{{ t(key="about-mission-title", lang=lang) }}</h2>
+    <p class="section__lead">{{ t(key="about-mission-lead", lang=lang) }}</p>
+    <div class="facts">
+      {% for n in [1, 2, 3] %}
+      <div class="fact"><b>{{ t(key="about-fact-" ~ n, lang=lang) }}</b><span>{{ t(key="about-fact-" ~ n ~ "-text", lang=lang) }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="principles">
+  <div class="container">
+    <p class="eyebrow">{{ t(key="about-principles-eyebrow", lang=lang) }}</p>
+    <h2>{{ t(key="about-principles-title", lang=lang) }}</h2>
+    <div class="cells cells--2">
+      {% for n in [1, 2, 3, 4] %}
+      <div class="cell cell--num">
+        <span class="num">0{{ n }}</span>
+        <div>
+          <h3>{{ t(key="about-principle-" ~ n, lang=lang) }}</h3>
+          <p>{{ t(key="about-principle-" ~ n ~ "-text", lang=lang) }}</p>
+          {% if n == 1 %}<a class="cell__link" href="{{ source_url }}">github.com/anvilcode-tech/crm →</a>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% include "partials/page_cta.html" %}
+{% endblock content %}

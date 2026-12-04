@@ -5,4 +5,5 @@ dist-demo
 storybook-static
 .env
 .env.local
+compose.override.yaml
 *.local

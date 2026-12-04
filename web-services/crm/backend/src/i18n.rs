@@ -1,5 +1,6 @@
 //! Languages of the public pages (Tera), the e-mails and the texts the backend writes itself (Fluent: assets/i18n/<locale>/*.ftl).
-//! The language of a request: `?lang=` -> the setting of the signed-in account -> the `lang` cookie -> `Accept-Language` -> English. The locales on offer are `LOCALES` (default "en,ru").
+//! The language of a request: the domain when `LANG_HOSTS` gives it one (production: crm.anvilcode.ru is Russian, crm.anvilcode.tech is English; nothing else changes it there) ->
+//! `?lang=` -> the setting of the signed-in account -> the `lang` cookie -> `Accept-Language` -> English. The locales on offer are `LOCALES` (default "en,ru").
 //! Russian plurals (one / few / many) are Fluent selectors in the .ftl files, not code.
 use std::{collections::HashMap, convert::Infallible, sync::{Arc, OnceLock}};
 
@@ -51,6 +52,40 @@ pub fn locales() -> &'static Vec<String> {
     })
 }
 
+/// The domains that fix the language (`LANG_HOSTS`, "crm.anvilcode.ru=ru,crm.anvilcode.tech=en"): each language is its own site, the switch of the header leads to
+/// the same page on the other domain, and the canonical, hreflang and sitemap addresses use the domain of the language. Empty (the dev stack, staging): one host for all languages.
+#[must_use]
+pub fn lang_hosts() -> &'static Vec<(String, String)> {
+    static L: OnceLock<Vec<(String, String)>> = OnceLock::new();
+    L.get_or_init(|| {
+        std::env::var("LANG_HOSTS")
+            .unwrap_or_default()
+            .split(',')
+            .filter_map(|p| p.split_once('='))
+            .map(|(h, c)| (h.trim().to_lowercase(), c.trim().to_lowercase()))
+            .filter(|(h, c)| !h.is_empty() && locales().contains(c))
+            .collect()
+    })
+}
+
+/// The address of the site of a language (`https://crm.anvilcode.tech` for "en"), when `LANG_HOSTS` gives the language a domain.
+#[must_use]
+pub fn site_of(code: &str) -> Option<String> {
+    lang_hosts().iter().find(|(_, c)| c == code).map(|(h, _)| format!("https://{h}"))
+}
+
+/// The language of a domain of `LANG_HOSTS` ("crm.anvilcode.tech:443" counts as "crm.anvilcode.tech").
+fn from_host(host: &str) -> Option<Lang> {
+    let host = host.split(':').next().unwrap_or("").trim().to_lowercase();
+    lang_hosts().iter().find(|(h, _)| *h == host).map(|(_, c)| Lang(c.clone(), false))
+}
+
+/// The domain of a request (the `Host` header; traefik passes it through).
+#[must_use]
+pub fn request_host(parts: &Parts) -> Option<&str> {
+    parts.headers.get(header::HOST).and_then(|v| v.to_str().ok()).or_else(|| parts.uri.host())
+}
+
 fn tag_of(code: &str) -> Option<&'static str> {
     match code {
         "en" => Some("en-US"),
@@ -85,7 +120,10 @@ impl Lang {
     /// The part every template gets: the language, the tag for `t(lang=...)` and the list for the switcher.
     #[must_use]
     pub fn ctx(&self) -> Value {
-        json!({ "lang": self.tag(), "lang_code": self.0, "locales": locales() })
+        // with domains per language: the address of each language's site (the switch links there, the pages name them as hreflang alternates)
+        let sites: serde_json::Map<String, Value> = locales().iter().filter_map(|c| site_of(c).map(|s| (c.clone(), json!(s)))).collect();
+        let sites = (sites.len() == locales().len()).then_some(sites);
+        json!({ "lang": self.tag(), "lang_code": self.0, "locales": locales(), "lang_sites": sites, "x_default_site": sites.as_ref().and_then(|_| lang_hosts().first().map(|(h, _)| format!("https://{h}"))) })
     }
 
     /// The placeholder of a picker that says what to do and gives examples: "Select skills (Rust, React, Figma)". `what` is the key of the plural noun.
@@ -142,6 +180,9 @@ impl<S: Send + Sync> FromRequestParts<S> for Lang {
     type Rejection = Infallible;
 
     async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Infallible> {
+        if let Some(l) = request_host(parts).and_then(from_host) {
+            return Ok(l);
+        }
         if let Some(l) = parts.uri.query().and_then(from_query) {
             return Ok(l);
         }

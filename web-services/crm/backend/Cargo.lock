@@ -1015,6 +1015,8 @@ dependencies = [
  "chrono",
  "fluent-templates",
  "form_urlencoded",
+ "hex",
+ "hmac 0.12.1",
  "include_dir",
  "insta",
  "loco-rs",
@@ -1025,9 +1027,11 @@ dependencies = [
  "reqwest 0.12.28",
  "rstest",
  "sea-orm",
+ "seed",
  "serde",
  "serde_json",
  "serial_test",
+ "sha2 0.10.9",
  "tera",
  "tokio",
  "tracing",
@@ -2609,6 +2613,7 @@ dependencies = [
  "loco-rs",
  "sea-orm",
  "sea-orm-migration",
+ "seed",
  "serde",
  "serde_json",
  "tokio",
@@ -4156,6 +4161,13 @@ checksum = "6ce2691df843ecc5d231c0b14ece2acc3efb62c0a398c7e1d875f3983ce020e3"
 dependencies = [
  "core-foundation-sys",
  "libc",
+]
+
+[[package]]
+name = "seed"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

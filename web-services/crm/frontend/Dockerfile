@@ -19,8 +19,11 @@ COPY prototypes/ui ./prototypes/ui
 COPY packages/jsr/admin ./packages/jsr/admin
 # the shared toasts (@lab/toast resolves to packages/jsr/toast; the admin uses it too)
 COPY packages/jsr/toast ./packages/jsr/toast
+# the people of the cast (@lab/cast, names and e-mails only: the context has no avatars); the demo build keeps its neutral "Demo User" (server/db/people.ts)
+COPY packages/jsr/cast ./packages/jsr/cast
+COPY packages/cargo/seed/cast.json ./packages/cargo/seed/cast.json
 COPY prototypes/ai-comments-plugin.js prototypes/ui-suite-plugin.js ./prototypes/
-COPY web-services/crm/frontend/package.json web-services/crm/frontend/pnpm-lock.yaml ./web-services/crm/frontend/
+COPY web-services/crm/frontend/package.json web-services/crm/frontend/pnpm-lock.yaml web-services/crm/frontend/pnpm-workspace.yaml ./web-services/crm/frontend/
 WORKDIR /repo/web-services/crm/frontend
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 COPY web-services/crm/frontend ./

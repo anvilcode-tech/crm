@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 pub struct Model {
     #[sea_orm(primary_key)]
     pub id: i64,
+    pub workspace_id: i64,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
     pub name: String,
@@ -17,6 +18,13 @@ pub struct Model {
     pub qualification_score: i32,
     #[sea_orm(column_type = "Text", nullable)]
     pub outcome_reason: Option<String>,
+    pub phone: String,
+    /// where it came from: the address of the site form, `import`, or empty (made in the cabinet)
+    pub source: String,
+    /// who works on it: the handle or the name of a person
+    pub owner: String,
+    #[sea_orm(column_type = "Text")]
+    pub note: String,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

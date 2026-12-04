@@ -1,11 +1,10 @@
-// Contacts (legacy: crm/directory) with the filtered, sorted, paged search, and accounts with the people of each (crm/directory/accounts).
+// Contacts (legacy: crm/directory) with the filtered, sorted, paged search. The customers (the former accounts) are in sales.ts.
 import { Hono } from 'hono'
-import { AccountContactInput, AccountInput, ContactInput, CONTACT_SORTS, type CompanyCount, type Contact, type ContactPage } from '../../shared/schemas'
+import { ContactInput, CONTACT_SORTS, type CompanyCount, type Contact, type ContactPage } from '../../shared/schemas'
 import type { Env } from '../app'
 import { body, fail, notFound, trim, validEmail } from './util'
 
 export const contacts = new Hono<Env>()
-export const accounts = new Hono<Env>()
 
 const DEFAULT_PER_PAGE = 25
 const MAX_PER_PAGE = 100
@@ -113,65 +112,3 @@ contacts.put('/:id', body(ContactInput), async (c) => {
 })
 
 contacts.delete('/:id', async (c) => ((await c.var.repo.remove('contacts', c.req.param('id'))) ? c.body(null, 204) : notFound(c, 'Contact')))
-
-// --- accounts -----------------------------------------------------------------------------------------------------------------------------
-function accountFields(input: { name: string; industry?: string | null; website?: string | null; phone?: string | null }) {
-  const name = trim(input.name)
-  if (!name) return 'Account name is required'
-  return { name, industry: trim(input.industry), website: trim(input.website), phone: trim(input.phone) }
-}
-
-accounts.get('/', async (c) => c.json(await c.var.repo.all('accounts')))
-
-accounts.post('/', body(AccountInput), async (c) => {
-  const f = accountFields(c.req.valid('json'))
-  if (typeof f === 'string') return fail(c, 400, f)
-  return c.json(await c.var.repo.insert('accounts', 'account', f), 201)
-})
-
-accounts.get('/:id', async (c) => {
-  const row = await c.var.repo.get('accounts', c.req.param('id'))
-  return row ? c.json(row) : notFound(c, 'Account')
-})
-
-accounts.put('/:id', body(AccountInput), async (c) => {
-  const f = accountFields(c.req.valid('json'))
-  if (typeof f === 'string') return fail(c, 400, f)
-  const row = await c.var.repo.update('accounts', c.req.param('id'), f)
-  return row ? c.json(row) : notFound(c, 'Account')
-})
-
-/** Deletes the account and the people that belong to it. */
-accounts.delete('/:id', async (c) => {
-  const id = c.req.param('id')
-  if (!(await c.var.repo.get('accounts', id))) return notFound(c, 'Account')
-  await c.var.repo.removeWhere('account_contacts', 'account_id', id)
-  await c.var.repo.remove('accounts', id)
-  return c.body(null, 204)
-})
-
-accounts.get('/:id/contacts', async (c) => {
-  const id = c.req.param('id')
-  if (!(await c.var.repo.get('accounts', id))) return notFound(c, 'Account')
-  return c.json(await c.var.repo.where('account_contacts', 'account_id', id))
-})
-
-accounts.post('/:id/contacts', body(AccountContactInput), async (c) => {
-  const id = c.req.param('id')
-  if (!(await c.var.repo.get('accounts', id))) return notFound(c, 'Account')
-  const input = c.req.valid('json')
-  const name = trim(input.name)
-  if (!name) return fail(c, 400, 'Contact name is required')
-  const email = trim(input.email)
-  if (!validEmail(email)) return fail(c, 400, 'A valid email address is required')
-  return c.json(await c.var.repo.insert('account_contacts', 'ac', { account_id: id, name, email, title: trim(input.title), phone: trim(input.phone) }), 201)
-})
-
-accounts.delete('/:id/contacts/:contactId', async (c) => {
-  const id = c.req.param('id')
-  if (!(await c.var.repo.get('accounts', id))) return notFound(c, 'Account')
-  const contact = await c.var.repo.get('account_contacts', c.req.param('contactId'))
-  if (!contact || contact.account_id !== id) return notFound(c, 'Account contact')
-  await c.var.repo.remove('account_contacts', contact.id)
-  return c.body(null, 204)
-})

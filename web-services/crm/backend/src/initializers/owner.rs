@@ -1,6 +1,6 @@
 //! The administrator of a deployed backend (`APP_ADMIN_LOGIN` / `APP_ADMIN_PASSWORD`, the same two variables in every service): made at start from the two variables, in every environment, so a
 //! public address always has someone who can open `/app/admin`. A missing account is created confirmed, with the roles `admin` and `user`; an
-//! account that exists gets the `admin` role and its password put back when it differs. Nothing happens when the variables are not set (development uses the demo accounts instead).
+//! account that exists gets the `admin` role and its password put back when it differs. Nothing happens when the variables are not set.
 use async_trait::async_trait;
 use axum::Router as AxumRouter;
 use loco_rs::{

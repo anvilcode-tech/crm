@@ -24,6 +24,7 @@
       "@lab/admin/*": ["../../../packages/jsr/admin/src/*"],
       "@lab/admin-server": ["../../../packages/jsr/admin/server/index.ts"],
       "@lab/admin-server/*": ["../../../packages/jsr/admin/server/*"],
+      "@lab/cast": ["../../../packages/jsr/cast/src/index.ts"],
       "@lab/toast": ["../../../packages/jsr/toast/src/index.tsx"],
       "@lab/toast/*": ["../../../packages/jsr/toast/src/*"],
       "@lab/ui": ["../../../prototypes/ui/src/index.ts"],

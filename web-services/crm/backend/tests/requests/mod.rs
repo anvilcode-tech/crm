@@ -1,8 +1,11 @@
 mod admin;
 mod auth;
+mod automation;
 mod helpers;
 mod limits;
 mod pages;
+mod people;
 mod crm;
 mod preferences;
+mod workspaces;
 mod sessions;

@@ -70,7 +70,9 @@ fn id_of(id: &str) -> Option<i64> {
 
 // --- shapes ----------------------------------------------------------------------------------------------------------------------------------
 fn admin_user(u: &UserRow) -> Value {
-    json!({ "id": u.pid.to_string(), "email": u.email, "is_email_verified": u.email_verified_at.is_some(), "profile": { "name": u.name, "avatar_url": u.avatar }, "created_at": iso(u.created_at) })
+    // a service whose users have no picture still shows the ones of the cast (local and staging only)
+    let avatar = u.avatar.clone().or_else(|| if crate::demo::seed_allowed() { ::seed::CAST.iter().find(|p| ::seed::email_of(p.slug) == u.email).and_then(|p| ::seed::avatar_data_url(p.slug)) } else { None });
+    json!({ "id": u.pid.to_string(), "email": u.email, "is_email_verified": u.email_verified_at.is_some(), "profile": { "name": u.name, "avatar_url": avatar }, "created_at": iso(u.created_at) })
 }
 fn role_ref(r: &RoleRow) -> Value {
     json!({ "id": r.id.to_string(), "name": r.name })

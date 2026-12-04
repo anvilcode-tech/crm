@@ -1,5 +1,5 @@
 //! Contacts: the people of the directory, with a searchable, sortable, paged list (the numbers around the page are what the list screen shows).
-use sea_orm::{ActiveModelTrait, DatabaseConnection, EntityTrait, IntoActiveModel, QueryOrder, Set};
+use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, IntoActiveModel, QueryFilter, QueryOrder, Set};
 use serde::{Deserialize, Serialize};
 
 use super::util::{id_of, text, valid_email};
@@ -65,12 +65,12 @@ pub struct Page {
     pub with_title: usize,
 }
 
-pub async fn all(db: &DatabaseConnection) -> ApiResult<Vec<Contact>> {
-    Ok(contacts::Entity::find().order_by_asc(contacts::Column::Id).all(db).await?.iter().map(Contact::from).collect())
+pub async fn all(db: &DatabaseConnection, pid: i64) -> ApiResult<Vec<Contact>> {
+    Ok(contacts::Entity::find().filter(contacts::Column::WorkspaceId.eq(pid)).order_by_asc(contacts::Column::Id).all(db).await?.iter().map(Contact::from).collect())
 }
 
-pub async fn search(db: &DatabaseConnection, query: &Query) -> ApiResult<Page> {
-    Ok(build_page(all(db).await?, query))
+pub async fn search(db: &DatabaseConnection, pid: i64, query: &Query) -> ApiResult<Page> {
+    Ok(build_page(all(db, pid).await?, query))
 }
 
 fn sort_key(c: &Contact, field: &str) -> String {
@@ -160,23 +160,23 @@ fn check(input: Input) -> ApiResult<(String, String, String, String)> {
     Ok((name, email, text(input.company), text(input.title)))
 }
 
-async fn find(db: &DatabaseConnection, id: &str) -> ApiResult<contacts::Model> {
-    contacts::Entity::find_by_id(id_of(id, WHAT)?).one(db).await?.ok_or_else(|| ApiError::missing(WHAT))
+async fn find(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<contacts::Model> {
+    contacts::Entity::find_by_id(id_of(id, WHAT)?).one(db).await?.filter(|r| r.workspace_id == pid).ok_or_else(|| ApiError::missing(WHAT))
 }
 
-pub async fn get(db: &DatabaseConnection, id: &str) -> ApiResult<Contact> {
-    Ok(Contact::from(&find(db, id).await?))
+pub async fn get(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<Contact> {
+    Ok(Contact::from(&find(db, pid, id).await?))
 }
 
-pub async fn create(db: &DatabaseConnection, input: Input) -> ApiResult<Contact> {
+pub async fn create(db: &DatabaseConnection, pid: i64, input: Input) -> ApiResult<Contact> {
     let (name, email, company, title) = check(input)?;
-    let row = contacts::ActiveModel { name: Set(name), email: Set(email), company: Set(company), title: Set(title), ..Default::default() }.insert(db).await?;
+    let row = contacts::ActiveModel { workspace_id: Set(pid), name: Set(name), email: Set(email), company: Set(company), title: Set(title), ..Default::default() }.insert(db).await?;
     Ok(Contact::from(&row))
 }
 
-pub async fn update(db: &DatabaseConnection, id: &str, input: Input) -> ApiResult<Contact> {
+pub async fn update(db: &DatabaseConnection, pid: i64, id: &str, input: Input) -> ApiResult<Contact> {
     let (name, email, company, title) = check(input)?;
-    let mut am = find(db, id).await?.into_active_model();
+    let mut am = find(db, pid, id).await?.into_active_model();
     am.name = Set(name);
     am.email = Set(email);
     am.company = Set(company);
@@ -185,8 +185,8 @@ pub async fn update(db: &DatabaseConnection, id: &str, input: Input) -> ApiResul
     Ok(Contact::from(&am.update(db).await?))
 }
 
-pub async fn delete(db: &DatabaseConnection, id: &str) -> ApiResult<()> {
-    let row = find(db, id).await?;
+pub async fn delete(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<()> {
+    let row = find(db, pid, id).await?;
     contacts::Entity::delete_by_id(row.id).exec(db).await?;
     Ok(())
 }

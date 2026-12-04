@@ -26,7 +26,7 @@ vite.js    the Vite settings an app needs (`resolve: adminCoreResolve()`)
 4. **The backend** (`server/admin.ts`): `createAdminApi<UserRow>({ tables, nextId, run, save, sleep, isConfirmed, createUser, deleteAccount, afterPatch? })` (see `server/types.ts`, `AdminBackendHost`),
    then `app.route('/admin', api.app)`. The store needs: user rows with `roleNames: string[]`, session rows of `AdminSessionRow` (`sid`, `device`, `ip`, `lastActive`), and the tables `roles`,
    `permissions` and the system tasks (`AdminTables`; if the app already has a `tasks` table, keep them in `system_tasks` and give `tables` an adapter, realplan does). The repo exposes its trace runner as `repo.run`
-   (every call of the admin is a `db` event). Seed: `ensureDefaultRoles(tables, nextId)` and `scheduledTask(...)` (`server/seed.ts`); an administrator account `admin@mail.com` / `admin`. Raise the store `VERSION`.
+   (every call of the admin is a `db` event). Seed: `ensureDefaultRoles(tables, nextId)` and `scheduledTask(...)` (`server/seed.ts`); the people of the cast and `PROTO_ADMIN` (`@lab/cast`). Raise the store `VERSION`.
 5. **A link to the admin** in the account menu for a person with `user.canManage` (`canManage` of `server/seed.ts` in the user the server sends).
 
 ## Extend it

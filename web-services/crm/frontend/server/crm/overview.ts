@@ -8,6 +8,8 @@ import { me } from './util'
 export const overview = new Hono<Env>()
 
 const CLOSED = new Set(['won', 'lost', 'done', 'completed', 'closed', 'resolved', 'converted'])
+/** The order statuses counted as open on the first screen. */
+const OPEN_ORDERS = new Set(['new', 'confirmed', 'paid', 'shipped'])
 const isOpen = (status: string) => !CLOSED.has(status.trim().toLowerCase())
 
 /** The values counted by label, the labels sorted alphabetically; an empty value is `Unspecified`. */
@@ -28,12 +30,14 @@ overview.get('/me', (c) => {
 
 overview.get('/overview', async (c) => {
   const { repo } = c.var
-  const [leads, tasks, tickets, contacts] = [await repo.all('leads'), await repo.all('tasks'), await repo.all('tickets'), await repo.count('contacts')]
+  const [leads, tasks, tickets, contacts, customers, orders] = [await repo.all('leads'), await repo.all('tasks'), await repo.all('tickets'), await repo.count('contacts'), await repo.count('customers'), await repo.all('orders')]
   const byStage = LEAD_STAGES.map((s) => ({ label: s as string, count: leads.filter((l) => l.status === s).length })).filter((x) => x.count > 0)
   const body: Overview = {
     open_leads: leads.filter((l) => isOpen(l.status)).length,
     open_tasks: tasks.filter((t) => isOpen(t.status)).length,
     contacts,
+    customers,
+    open_orders: orders.filter((o) => OPEN_ORDERS.has(o.status)).length,
     open_tickets: tickets.filter((t) => isOpen(t.status)).length,
     leads_by_status: byStage,
     recent_tasks: tasks.slice(-6).reverse().map((t) => ({ id: t.id, title: t.title, status: t.status })),
@@ -45,7 +49,10 @@ overview.get('/overview', async (c) => {
 const COLLECTIONS = [
   ['leads', 'Leads', 'leads', '/app/leads'],
   ['contacts', 'Contacts', 'contacts', '/app/contacts'],
-  ['accounts', 'Accounts', 'accounts', '/app/accounts'],
+  ['customers', 'Customers', 'customers', '/app/customers'],
+  ['orders', 'Orders', 'orders', '/app/orders'],
+  ['sellers', 'Sellers', 'sellers', '/app/sellers'],
+  ['finance', 'Finance entries', 'finance_entries', '/app/finance'],
   ['tasks', 'Tasks', 'tasks', '/app/tasks'],
   ['products', 'Products', 'products', '/app/inventory'],
   ['price_books', 'Price books', 'price_books', '/app/price-books'],
@@ -55,6 +62,7 @@ const COLLECTIONS = [
   ['rules', 'Automation rules', 'rules', '/app/automation'],
   ['articles', 'Wiki articles', 'articles', '/app/wiki'],
   ['comments', 'Comments', 'comments', '/app/comments'],
+  ['projects', 'Projects', 'projects', '/app/projects'],
 ] as const
 
 overview.get('/stats', async (c) => {

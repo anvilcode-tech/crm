@@ -6,8 +6,8 @@ export type ApiMode = 'proto' | 'stage'
 
 const KEY = 'crm.api-mode'
 
-export { isDemo, leaveDemo, storageKey } from './demo'
-import { isDemo, storageKey } from './demo'
+export { isDemo, isStorybook, leaveDemo, storageKey } from './demo'
+import { isDemo, isStorybook, storageKey } from './demo'
 const isMode = (v: unknown): v is ApiMode => v === 'proto' || v === 'stage'
 
 /** Can this build contain the in-page backend at all? A constant, so a production build drops `server/` and `mocks/`. */
@@ -16,6 +16,7 @@ export const PROTO_AVAILABLE = import.meta.env.DEV || import.meta.env.VITE_PROTO
 export function apiMode(): ApiMode {
   if (!PROTO_AVAILABLE) return 'stage'
   if (isDemo()) return 'proto' // the demo is always the in-page backend, and does not change the mode of the tab
+  if (isStorybook()) return 'proto' // so are the pages of the Storybook
   try {
     const fromUrl = new URLSearchParams(location.search).get('api') // ?api=proto | ?api=stage, remembered
     if (isMode(fromUrl)) localStorage.setItem(KEY, fromUrl)

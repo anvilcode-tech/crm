@@ -104,10 +104,10 @@ fn article_view(m: &wiki_articles::Model) -> Value {
     })
 }
 
-pub async fn list_comments(db: &DatabaseConnection, entity_type: Option<&str>, entity_id: Option<&str>) -> ApiResult<Vec<Value>> {
+pub async fn list_comments(db: &DatabaseConnection, pid: i64, entity_type: Option<&str>, entity_id: Option<&str>) -> ApiResult<Vec<Value>> {
     let entity_type = validate_text(entity_type.unwrap_or(""), "Entity type", 32)?;
     let entity_id = validate_text(entity_id.unwrap_or(""), "Entity id", 128)?;
-    let rows = comments::Entity::find()
+    let rows = comments::Entity::find().filter(comments::Column::WorkspaceId.eq(pid))
         .filter(comments::Column::EntityType.eq(entity_type))
         .filter(comments::Column::EntityId.eq(entity_id))
         .order_by_asc(comments::Column::CreatedAt)
@@ -117,7 +117,7 @@ pub async fn list_comments(db: &DatabaseConnection, entity_type: Option<&str>, e
     Ok(rows.iter().map(comment_view).collect())
 }
 
-pub async fn create_comment(db: &DatabaseConnection, user: &users::Model, input: CommentInput) -> ApiResult<Value> {
+pub async fn create_comment(db: &DatabaseConnection, pid: i64, user: &users::Model, input: CommentInput) -> ApiResult<Value> {
     let entity_type = validate_text(&input.entity_type, "Entity type", 32)?;
     if !ENTITY_TYPES.contains(&entity_type.as_str()) {
         return Err(ApiError::bad_request("Entity type must be workspace, project, task, contact, or deal"));
@@ -126,7 +126,7 @@ pub async fn create_comment(db: &DatabaseConnection, user: &users::Model, input:
     let (author_id, author_name) = author(user, input.author_id, input.author_name)?;
     let body = validate_text(&input.body, "Comment", 4000)?;
     let mentions = mentions_in(&body);
-    let row = comments::ActiveModel {
+    let row = comments::ActiveModel { workspace_id: Set(pid),
         entity_type: Set(entity_type),
         entity_id: Set(entity_id),
         author_id: Set(author_id.clone()),
@@ -139,7 +139,7 @@ pub async fn create_comment(db: &DatabaseConnection, user: &users::Model, input:
     .insert(db)
     .await?;
     for target in mentions.into_iter().filter(|m| *m != author_id) {
-        notifications::ActiveModel {
+        notifications::ActiveModel { workspace_id: Set(pid),
             user_id: Set(target),
             actor_id: Set(author_id.clone()),
             actor_name: Set(author_name.clone()),
@@ -159,17 +159,17 @@ pub async fn create_comment(db: &DatabaseConnection, user: &users::Model, input:
 }
 
 /// The notifications of a handle (the signed-in person's own unless one is asked for), newest first.
-pub async fn list_notifications(db: &DatabaseConnection, user: &users::Model, user_id: Option<&str>) -> ApiResult<Vec<Value>> {
+pub async fn list_notifications(db: &DatabaseConnection, pid: i64, user: &users::Model, user_id: Option<&str>) -> ApiResult<Vec<Value>> {
     let handle = user_id.filter(|v| !v.trim().is_empty()).map_or_else(|| super::account::handle_of(&user.email), str::to_string);
     let handle = validate_text(&handle, "User id", 80)?;
-    let rows = notifications::Entity::find().filter(notifications::Column::UserId.eq(handle)).order_by_desc(notifications::Column::CreatedAt).order_by_desc(notifications::Column::Id).all(db).await?;
+    let rows = notifications::Entity::find().filter(notifications::Column::WorkspaceId.eq(pid)).filter(notifications::Column::UserId.eq(handle)).order_by_desc(notifications::Column::CreatedAt).order_by_desc(notifications::Column::Id).all(db).await?;
     Ok(rows.iter().map(notification_view).collect())
 }
 
-pub async fn mark_read(db: &DatabaseConnection, user: &users::Model, id: &str, input: MarkRead) -> ApiResult<Value> {
+pub async fn mark_read(db: &DatabaseConnection, pid: i64, user: &users::Model, id: &str, input: MarkRead) -> ApiResult<Value> {
     let handle = input.user_id.filter(|v| !v.trim().is_empty()).unwrap_or_else(|| super::account::handle_of(&user.email));
     let handle = validate_text(&handle, "User id", 80)?;
-    let row = notifications::Entity::find_by_id(id_of(id, "Resource")?).one(db).await?.filter(|n| n.user_id == handle).ok_or_else(|| ApiError::new(axum::http::StatusCode::NOT_FOUND, NOT_FOUND))?;
+    let row = notifications::Entity::find_by_id(id_of(id, "Resource")?).one(db).await?.filter(|r| r.workspace_id == pid).filter(|n| n.user_id == handle).ok_or_else(|| ApiError::new(axum::http::StatusCode::NOT_FOUND, NOT_FOUND))?;
     let mut am = row.into_active_model();
     am.read = Set(true);
     Ok(notification_view(&am.update(db).await?))
@@ -182,29 +182,29 @@ fn article_fields(user: &users::Model, input: ArticleInput) -> ApiResult<(String
     Ok((validate_text(&input.title, "Title", 160)?, validate_text(&input.summary, "Summary", 500)?, validate_text(&input.body, "Article body", 20000)?, author_id, author_name))
 }
 
-pub async fn list_articles(db: &DatabaseConnection) -> ApiResult<Vec<Value>> {
-    let rows = wiki_articles::Entity::find().order_by_desc(wiki_articles::Column::UpdatedAt).order_by_desc(wiki_articles::Column::Id).all(db).await?;
+pub async fn list_articles(db: &DatabaseConnection, pid: i64) -> ApiResult<Vec<Value>> {
+    let rows = wiki_articles::Entity::find().filter(wiki_articles::Column::WorkspaceId.eq(pid)).order_by_desc(wiki_articles::Column::UpdatedAt).order_by_desc(wiki_articles::Column::Id).all(db).await?;
     Ok(rows.iter().map(article_view).collect())
 }
 
-async fn find_article(db: &DatabaseConnection, id: &str) -> ApiResult<wiki_articles::Model> {
+async fn find_article(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<wiki_articles::Model> {
     let missing = || ApiError::new(axum::http::StatusCode::NOT_FOUND, NOT_FOUND);
-    wiki_articles::Entity::find_by_id(id.trim().parse::<i64>().map_err(|_| missing())?).one(db).await?.ok_or_else(missing)
+    wiki_articles::Entity::find_by_id(id.trim().parse::<i64>().map_err(|_| missing())?).one(db).await?.filter(|r| r.workspace_id == pid).ok_or_else(missing)
 }
 
-pub async fn get_article(db: &DatabaseConnection, id: &str) -> ApiResult<Value> {
-    Ok(article_view(&find_article(db, id).await?))
+pub async fn get_article(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<Value> {
+    Ok(article_view(&find_article(db, pid, id).await?))
 }
 
-pub async fn create_article(db: &DatabaseConnection, user: &users::Model, input: ArticleInput) -> ApiResult<Value> {
+pub async fn create_article(db: &DatabaseConnection, pid: i64, user: &users::Model, input: ArticleInput) -> ApiResult<Value> {
     let (title, summary, body, author_id, author_name) = article_fields(user, input)?;
-    let row = wiki_articles::ActiveModel { title: Set(title), summary: Set(summary), body: Set(body), author_id: Set(author_id), author_name: Set(author_name), updated_at: Set(chrono::Utc::now().fixed_offset()), ..Default::default() }.insert(db).await?;
+    let row = wiki_articles::ActiveModel { workspace_id: Set(pid), title: Set(title), summary: Set(summary), body: Set(body), author_id: Set(author_id), author_name: Set(author_name), updated_at: Set(chrono::Utc::now().fixed_offset()), ..Default::default() }.insert(db).await?;
     Ok(article_view(&row))
 }
 
-pub async fn update_article(db: &DatabaseConnection, user: &users::Model, id: &str, input: ArticleInput) -> ApiResult<Value> {
+pub async fn update_article(db: &DatabaseConnection, pid: i64, user: &users::Model, id: &str, input: ArticleInput) -> ApiResult<Value> {
     let (title, summary, body, author_id, author_name) = article_fields(user, input)?;
-    let mut am = find_article(db, id).await?.into_active_model();
+    let mut am = find_article(db, pid, id).await?.into_active_model();
     am.title = Set(title);
     am.summary = Set(summary);
     am.body = Set(body);
@@ -214,8 +214,8 @@ pub async fn update_article(db: &DatabaseConnection, user: &users::Model, id: &s
     Ok(article_view(&am.update(db).await?))
 }
 
-pub async fn delete_article(db: &DatabaseConnection, id: &str) -> ApiResult<()> {
-    let row = find_article(db, id).await?;
+pub async fn delete_article(db: &DatabaseConnection, pid: i64, id: &str) -> ApiResult<()> {
+    let row = find_article(db, pid, id).await?;
     wiki_articles::Entity::delete_by_id(row.id).exec(db).await?;
     Ok(())
 }

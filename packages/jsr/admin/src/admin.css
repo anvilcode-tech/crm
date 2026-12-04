@@ -1129,6 +1129,16 @@
 .adm .adm-task-state > .adm-badge-line { display: flex; gap: 12px; }
 .adm .adm-task-progress { width: 100%; }
 .adm .adm-task-buttons { display: flex; flex: none; gap: 6px; justify-content: flex-end; min-width: 108px; }
+/* phone: the name and description on top, the state and the buttons on the line under them (the fixed 240px state column overlapped the name) */
+@media (max-width: 640px) {
+  .adm .adm-task-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'main main' 'state buttons'; align-items: center; gap: 10px 12px; padding: 12px; }
+  .adm .adm-task-main { grid-area: main; }
+  .adm .adm-task-state { grid-area: state; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+  .adm .adm-task-state > .adm-task-progress, .adm .adm-task-state > .adm-clip { flex-basis: 100%; min-width: 0; }
+  .adm .adm-task-buttons { grid-area: buttons; min-width: 0; }
+  .adm .adm-task-toolbar { justify-content: stretch; }
+  .adm .adm-task-toolbar > * { flex: 1; }
+}
 
 /* the current session: a green blinking dot at the start of the cell, placed absolutely so the e-mail stays where it is */
 .adm .adm-session-cell { position: relative; }

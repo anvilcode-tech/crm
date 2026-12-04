@@ -7,7 +7,8 @@ const KEY = storageKey('store.v1') // the demo keeps its own data (`crm.demo.sto
 const TOKEN_KEY = storageKey('token')
 // The shape of the saved data. Raise it whenever a table or a field of a row changes: a snapshot of an older shape is thrown away and the demo
 // data is made again (restoring it would break the routes, which expect the new fields).
-const VERSION = 1 // 1: the first CRM store (leads, contacts, accounts, tasks, catalog, quotes, support, automation, team hub)
+const VERSION = 7 // 1: the first CRM store (leads, contacts, accounts, tasks, catalog, quotes, support, automation, team hub); 2: organizations, projects, members, invitations,
+// every CRM row has a project_id, accounts became customers, sellers, orders and finance entries; 3: projects renamed to workspaces (`workspace_id`, CRM-9); 4: departments, positions and the people fields of a member (CRM-10); 5: the people of the cast; 6: projects and their roadmaps; 7: the automation that runs, integrations, the phone, owner, source and note of a lead
 
 const hasStorage = () => typeof localStorage !== 'undefined'
 

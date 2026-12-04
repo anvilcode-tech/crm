@@ -5,6 +5,11 @@ mod m20220101_000001_users;
 mod m20261120_000002_users_columns;
 mod m20261120_000003_crm;
 mod m20261121_010001_rate_events;
+mod m20261202_000001_projects;
+mod m20261202_000002_workspaces;
+mod m20261202_000003_people;
+mod m20261204_000001_project_roadmaps;
+mod m20261205_000001_integrations;
 
 pub struct Migrator;
 
@@ -17,6 +22,11 @@ impl MigratorTrait for Migrator {
             Box::new(m20261120_000003_crm::Migration),
             Box::new(loco_admin::AdminMigration),
             Box::new(m20261121_010001_rate_events::Migration),
+            Box::new(m20261202_000001_projects::Migration),
+            Box::new(m20261202_000002_workspaces::Migration),
+            Box::new(m20261202_000003_people::Migration),
+            Box::new(m20261204_000001_project_roadmaps::Migration),
+            Box::new(m20261205_000001_integrations::Migration),
             // inject-above (do not remove this comment)
         ]
     }

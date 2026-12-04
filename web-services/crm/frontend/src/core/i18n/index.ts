@@ -16,11 +16,17 @@ import { RU_CATALOG } from './ru.catalog'
 import { RU_DOCS } from './ru.docs'
 import { RU_SUPPORT } from './ru.support'
 import { RU_TEAM } from './ru.team'
+import { RU_SAAS } from './ru.saas'
+import { RU_PEOPLE } from './ru.people'
+import { RU_PROJECTS } from './ru.projects'
+import { RU_AUTOMATION } from './ru.automation'
 
 export type Lang = 'en' | 'ru'
 export const LANGS: readonly Lang[] = ['en', 'ru']
 
-const RU: Record<string, string> = { ...ADMIN_RU, ...RU_PORTED, ...RU_SHELL, ...RU_SALES, ...RU_DIRECTORY, ...RU_WORK, ...RU_CATALOG, ...RU_DOCS, ...RU_SUPPORT, ...RU_TEAM }
+const RU: Record<string, string> = { ...ADMIN_RU, ...RU_PORTED, ...RU_SHELL, ...RU_SALES, ...RU_DIRECTORY, ...RU_WORK, ...RU_CATALOG, ...RU_DOCS, ...RU_SUPPORT, ...RU_TEAM, ...RU_SAAS, ...RU_PEOPLE, ...RU_PROJECTS, ...RU_AUTOMATION }
+/** The Russian text of a key whatever the language of the page is: the headings and stages of an imported file can be in either. */
+export const inRussian = (key: string): string => RU[key] ?? ''
 
 // A text with a value in it ("Status must be one of: New, Won") has a pattern entry ("Status must be one of: {list}"): the words are translated, the value is kept.
 const PATTERNS = Object.entries(RU)
@@ -115,3 +121,11 @@ export const fmtDate = (iso: string) =>
 export const intlLocale = () => (current === 'ru' ? 'ru-RU' : 'en-GB')
 /** A number with the separators of the language: 100,000 / 100 000. */
 export const fmtNumber = (n: number) => new Intl.NumberFormat(current === 'ru' ? 'ru-RU' : 'en-US').format(n)
+/** An amount kept in minor units (kopecks, cents) in the currency of the workspace: `fmtMoney(123450, 'RUB')` = `1 234,50 ₽` / `RUB 1,234.50`. */
+export const fmtMoney = (minor: number, currency: string) => {
+  try {
+    return new Intl.NumberFormat(current === 'ru' ? 'ru-RU' : 'en-US', { style: 'currency', currency, minimumFractionDigits: 2 }).format(minor / 100)
+  } catch {
+    return `${(minor / 100).toFixed(2)} ${currency}`
+  }
+}

@@ -5,6 +5,7 @@
 // `createAdminApi(host)` makes the app for one service (see `AdminBackendHost`); the service mounts `api.app` and adds its own routes to it with
 // `api.require('<module>.<model>.<action>', ...)` (teamfind: the moderation queue). The data is read from `host.tables()` and goes through the host's trace runner, so every call is a `db` event with its query.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { avatarOf, CAST, emailOf } from '@lab/cast'
 import { Hono, type Context } from 'hono'
 import { createTaskEngine, TaskError, type TaskEngine } from './tasks.ts'
 import { canManage, hasPermission, isBuiltinPermission, isSuperuser, parsePermission, permissionName, permissionsOfUser, PERMISSION_RE } from './permissions.ts'
@@ -33,6 +34,9 @@ const checkName = (_what: string, name: string): string | null => {
 const nameError = (what: string) => `${what} name must be 1–64 chars without spaces (e.g. \`shop-admin\`)`
 
 /** `device_label` of packages/auth: "Chrome · macOS" from a user agent. */
+/** The picture of a person of the cast, when the users of the app have none of their own (the dev server only, like the real admin on the local stack and staging). */
+const castAvatar = (email: string) => { const p = CAST.find((x) => emailOf(x.slug) === email); return p ? avatarOf(p.slug) : null }
+
 export function deviceLabel(ua: string): string {
   const browser = ua.includes('Edg/') ? 'Edge' : ua.includes('Firefox/') ? 'Firefox' : ua.includes('Chrome/') ? 'Chrome' : ua.includes('Safari/') ? 'Safari' : !ua ? 'Unknown' : 'Other'
   const os = /iPhone|iPad/.test(ua) ? 'iOS' : ua.includes('Android') ? 'Android' : ua.includes('Mac OS X') ? 'macOS' : ua.includes('Windows') ? 'Windows' : ua.includes('Linux') ? 'Linux' : ''
@@ -51,7 +55,7 @@ export function createAdminApi<U extends AdminUserRow>(host: AdminBackendHost<U>
   const engine: TaskEngine = createTaskEngine(host)
 
   // --- shapes -----------------------------------------------------------------------------------------------------------------------------
-  const adminUser = (u: U) => ({ id: u.id, email: u.email, is_email_verified: host.isConfirmed(u), profile: { name: u.name }, created_at: iso(u.createdAt) })
+  const adminUser = (u: U) => ({ id: u.id, email: u.email, is_email_verified: host.isConfirmed(u), profile: { name: u.name, avatar_url: (u as { avatar?: string | null }).avatar ?? castAvatar(u.email) }, created_at: iso(u.createdAt) })
   const roleOf = (r: RoleRow) => ({ id: r.id, name: r.name })
   /** The effective permission names of a person: the union over his roles (sorted); the `admin` role has every existing one. */
   const permissionsOf = (u: U): string[] => [...permissionsOfUser(t(), u)].sort()

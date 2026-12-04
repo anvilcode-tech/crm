@@ -1,14 +1,22 @@
 //! The rules of the CRM, one module per area. The controllers only read the request and answer; everything the legacy service decided is decided here.
 pub mod account;
-pub mod accounts;
 pub mod analytics;
 pub mod automation;
 pub mod contacts;
+pub mod customers;
 pub mod documents;
+pub mod engine;
+pub mod exchange;
+pub mod integrations;
 pub mod leads;
 pub mod price_books;
+pub mod people;
 pub mod products;
+pub mod projects;
+pub mod workspaces;
 pub mod rate;
+pub mod sales;
+pub mod sql;
 pub mod support;
 pub mod tasks;
 pub mod team_hub;

@@ -18,13 +18,13 @@ import { Route as AppSignupRouteImport } from './routes/app/signup'
 import { Route as AppVerifyRouteImport } from './routes/app/verify'
 import { Route as AppCabinetIndexRouteImport } from './routes/app/_cabinet/index'
 import { Route as AppCabinetAccountRouteImport } from './routes/app/_cabinet/account'
+import { Route as AppCabinetDataRouteImport } from './routes/app/_cabinet/data'
+import { Route as AppCabinetIntegrationsRouteImport } from './routes/app/_cabinet/integrations'
+import { Route as AppCabinetWorkspaceRouteImport } from './routes/app/_cabinet/workspace'
 import { Route as AppAdminIndexRouteImport } from './routes/app/admin/index'
 import { Route as AppAdminLoginRouteImport } from './routes/app/admin/login'
 import { Route as AppAdminProfileRouteImport } from './routes/app/admin/profile'
 import { Route as AppAdminSessionsRouteImport } from './routes/app/admin/sessions'
-import { Route as AppAdminWorkspaceRouteImport } from './routes/app/admin/workspace'
-import { Route as AppCabinetAccountsIndexRouteImport } from './routes/app/_cabinet/accounts/index'
-import { Route as AppCabinetAccountsNewRouteImport } from './routes/app/_cabinet/accounts/new'
 import { Route as AppCabinetAnalyticsIndexRouteImport } from './routes/app/_cabinet/analytics/index'
 import { Route as AppCabinetAutomationIndexRouteImport } from './routes/app/_cabinet/automation/index'
 import { Route as AppCabinetAutomationNewRouteImport } from './routes/app/_cabinet/automation/new'
@@ -32,25 +32,39 @@ import { Route as AppCabinetCommentsIndexRouteImport } from './routes/app/_cabin
 import { Route as AppCabinetCommentsNewRouteImport } from './routes/app/_cabinet/comments/new'
 import { Route as AppCabinetContactsIndexRouteImport } from './routes/app/_cabinet/contacts/index'
 import { Route as AppCabinetContactsNewRouteImport } from './routes/app/_cabinet/contacts/new'
+import { Route as AppCabinetCustomersIndexRouteImport } from './routes/app/_cabinet/customers/index'
+import { Route as AppCabinetCustomersNewRouteImport } from './routes/app/_cabinet/customers/new'
 import { Route as AppCabinetDocumentsIndexRouteImport } from './routes/app/_cabinet/documents/index'
 import { Route as AppCabinetDocumentsNewRouteImport } from './routes/app/_cabinet/documents/new'
+import { Route as AppCabinetFinanceIndexRouteImport } from './routes/app/_cabinet/finance/index'
 import { Route as AppCabinetInventoryIndexRouteImport } from './routes/app/_cabinet/inventory/index'
 import { Route as AppCabinetInventoryNewRouteImport } from './routes/app/_cabinet/inventory/new'
 import { Route as AppCabinetLeadsIndexRouteImport } from './routes/app/_cabinet/leads/index'
 import { Route as AppCabinetLeadsNewRouteImport } from './routes/app/_cabinet/leads/new'
 import { Route as AppCabinetNotificationsIndexRouteImport } from './routes/app/_cabinet/notifications/index'
+import { Route as AppCabinetOrdersIndexRouteImport } from './routes/app/_cabinet/orders/index'
+import { Route as AppCabinetOrdersNewRouteImport } from './routes/app/_cabinet/orders/new'
 import { Route as AppCabinetPipelineIndexRouteImport } from './routes/app/_cabinet/pipeline/index'
 import { Route as AppCabinetPriceBooksIndexRouteImport } from './routes/app/_cabinet/price-books/index'
 import { Route as AppCabinetPriceBooksNewRouteImport } from './routes/app/_cabinet/price-books/new'
+import { Route as AppCabinetProjectsIndexRouteImport } from './routes/app/_cabinet/projects/index'
+import { Route as AppCabinetProjectsNewRouteImport } from './routes/app/_cabinet/projects/new'
 import { Route as AppCabinetQuotesIndexRouteImport } from './routes/app/_cabinet/quotes/index'
 import { Route as AppCabinetQuotesNewRouteImport } from './routes/app/_cabinet/quotes/new'
+import { Route as AppCabinetSellersIndexRouteImport } from './routes/app/_cabinet/sellers/index'
+import { Route as AppCabinetSellersNewRouteImport } from './routes/app/_cabinet/sellers/new'
 import { Route as AppCabinetSupportIndexRouteImport } from './routes/app/_cabinet/support/index'
 import { Route as AppCabinetSupportNewRouteImport } from './routes/app/_cabinet/support/new'
 import { Route as AppCabinetTasksIndexRouteImport } from './routes/app/_cabinet/tasks/index'
 import { Route as AppCabinetTasksNewRouteImport } from './routes/app/_cabinet/tasks/new'
+import { Route as AppCabinetTeamIndexRouteImport } from './routes/app/_cabinet/team/index'
+import { Route as AppCabinetTeamIdRouteImport } from './routes/app/_cabinet/team/$id'
 import { Route as AppCabinetTimeTrackingIndexRouteImport } from './routes/app/_cabinet/time-tracking/index'
 import { Route as AppCabinetWikiIndexRouteImport } from './routes/app/_cabinet/wiki/index'
 import { Route as AppCabinetWikiNewRouteImport } from './routes/app/_cabinet/wiki/new'
+import { Route as AppCabinetWorkspacesIndexRouteImport } from './routes/app/_cabinet/workspaces/index'
+import { Route as AppAdminOrganizationsIndexRouteImport } from './routes/app/admin/organizations/index'
+import { Route as AppAdminOrganizationsIdRouteImport } from './routes/app/admin/organizations/$id'
 import { Route as AppAdminPermissionsIndexRouteImport } from './routes/app/admin/permissions/index'
 import { Route as AppAdminPermissionsNewRouteImport } from './routes/app/admin/permissions/new'
 import { Route as AppAdminRolesIndexRouteImport } from './routes/app/admin/roles/index'
@@ -58,22 +72,29 @@ import { Route as AppAdminRolesNewRouteImport } from './routes/app/admin/roles/n
 import { Route as AppAdminTasksIndexRouteImport } from './routes/app/admin/tasks/index'
 import { Route as AppAdminTasksNewRouteImport } from './routes/app/admin/tasks/new'
 import { Route as AppAdminUsersNewRouteImport } from './routes/app/admin/users/new'
-import { Route as AppCabinetAccountsIdIndexRouteImport } from './routes/app/_cabinet/accounts/$id/index'
-import { Route as AppCabinetAccountsIdEditRouteImport } from './routes/app/_cabinet/accounts/$id/edit'
 import { Route as AppCabinetAutomationIdIndexRouteImport } from './routes/app/_cabinet/automation/$id/index'
 import { Route as AppCabinetAutomationIdEditRouteImport } from './routes/app/_cabinet/automation/$id/edit'
 import { Route as AppCabinetContactsIdIndexRouteImport } from './routes/app/_cabinet/contacts/$id/index'
 import { Route as AppCabinetContactsIdEditRouteImport } from './routes/app/_cabinet/contacts/$id/edit'
+import { Route as AppCabinetCustomersIdIndexRouteImport } from './routes/app/_cabinet/customers/$id/index'
+import { Route as AppCabinetCustomersIdEditRouteImport } from './routes/app/_cabinet/customers/$id/edit'
 import { Route as AppCabinetDocumentsIdIndexRouteImport } from './routes/app/_cabinet/documents/$id/index'
 import { Route as AppCabinetDocumentsIdEditRouteImport } from './routes/app/_cabinet/documents/$id/edit'
 import { Route as AppCabinetInventoryIdIndexRouteImport } from './routes/app/_cabinet/inventory/$id/index'
 import { Route as AppCabinetInventoryIdEditRouteImport } from './routes/app/_cabinet/inventory/$id/edit'
 import { Route as AppCabinetLeadsIdIndexRouteImport } from './routes/app/_cabinet/leads/$id/index'
 import { Route as AppCabinetLeadsIdEditRouteImport } from './routes/app/_cabinet/leads/$id/edit'
+import { Route as AppCabinetOrdersIdIndexRouteImport } from './routes/app/_cabinet/orders/$id/index'
+import { Route as AppCabinetOrdersIdEditRouteImport } from './routes/app/_cabinet/orders/$id/edit'
 import { Route as AppCabinetPriceBooksIdIndexRouteImport } from './routes/app/_cabinet/price-books/$id/index'
 import { Route as AppCabinetPriceBooksIdEditRouteImport } from './routes/app/_cabinet/price-books/$id/edit'
+import { Route as AppCabinetProjectsIdIndexRouteImport } from './routes/app/_cabinet/projects/$id/index'
+import { Route as AppCabinetProjectsIdEditRouteImport } from './routes/app/_cabinet/projects/$id/edit'
+import { Route as AppCabinetProjectsIdFeatureRouteImport } from './routes/app/_cabinet/projects/$id/feature'
 import { Route as AppCabinetQuotesIdIndexRouteImport } from './routes/app/_cabinet/quotes/$id/index'
 import { Route as AppCabinetQuotesIdEditRouteImport } from './routes/app/_cabinet/quotes/$id/edit'
+import { Route as AppCabinetSellersIdIndexRouteImport } from './routes/app/_cabinet/sellers/$id/index'
+import { Route as AppCabinetSellersIdEditRouteImport } from './routes/app/_cabinet/sellers/$id/edit'
 import { Route as AppCabinetSupportIdIndexRouteImport } from './routes/app/_cabinet/support/$id/index'
 import { Route as AppCabinetSupportIdEditRouteImport } from './routes/app/_cabinet/support/$id/edit'
 import { Route as AppCabinetTasksIdIndexRouteImport } from './routes/app/_cabinet/tasks/$id/index'
@@ -84,7 +105,7 @@ import { Route as AppAdminPermissionsIdEditRouteImport } from './routes/app/admi
 import { Route as AppAdminRolesIdEditRouteImport } from './routes/app/admin/roles/$id/edit'
 import { Route as AppAdminTasksIdEditRouteImport } from './routes/app/admin/tasks/$id/edit'
 import { Route as AppAdminUsersIdEditRouteImport } from './routes/app/admin/users/$id/edit'
-import { Route as AppCabinetAccountsIdContactsNewRouteImport } from './routes/app/_cabinet/accounts/$id/contacts/new'
+import { Route as AppCabinetCustomersIdContactsNewRouteImport } from './routes/app/_cabinet/customers/$id/contacts/new'
 
 const AppCabinetRoute = AppCabinetRouteImport.update({
   id: '/app/_cabinet',
@@ -131,6 +152,21 @@ const AppCabinetAccountRoute = AppCabinetAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AppCabinetRoute,
 } as any)
+const AppCabinetDataRoute = AppCabinetDataRouteImport.update({
+  id: '/data',
+  path: '/data',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetIntegrationsRoute = AppCabinetIntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetWorkspaceRoute = AppCabinetWorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
 const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
   id: '/app/admin/',
   path: '/app/admin/',
@@ -150,21 +186,6 @@ const AppAdminSessionsRoute = AppAdminSessionsRouteImport.update({
   id: '/app/admin/sessions',
   path: '/app/admin/sessions',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AppAdminWorkspaceRoute = AppAdminWorkspaceRouteImport.update({
-  id: '/app/admin/workspace',
-  path: '/app/admin/workspace',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppCabinetAccountsIndexRoute = AppCabinetAccountsIndexRouteImport.update({
-  id: '/accounts/',
-  path: '/accounts/',
-  getParentRoute: () => AppCabinetRoute,
-} as any)
-const AppCabinetAccountsNewRoute = AppCabinetAccountsNewRouteImport.update({
-  id: '/accounts/new',
-  path: '/accounts/new',
-  getParentRoute: () => AppCabinetRoute,
 } as any)
 const AppCabinetAnalyticsIndexRoute =
   AppCabinetAnalyticsIndexRouteImport.update({
@@ -203,6 +224,17 @@ const AppCabinetContactsNewRoute = AppCabinetContactsNewRouteImport.update({
   path: '/contacts/new',
   getParentRoute: () => AppCabinetRoute,
 } as any)
+const AppCabinetCustomersIndexRoute =
+  AppCabinetCustomersIndexRouteImport.update({
+    id: '/customers/',
+    path: '/customers/',
+    getParentRoute: () => AppCabinetRoute,
+  } as any)
+const AppCabinetCustomersNewRoute = AppCabinetCustomersNewRouteImport.update({
+  id: '/customers/new',
+  path: '/customers/new',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
 const AppCabinetDocumentsIndexRoute =
   AppCabinetDocumentsIndexRouteImport.update({
     id: '/documents/',
@@ -212,6 +244,11 @@ const AppCabinetDocumentsIndexRoute =
 const AppCabinetDocumentsNewRoute = AppCabinetDocumentsNewRouteImport.update({
   id: '/documents/new',
   path: '/documents/new',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetFinanceIndexRoute = AppCabinetFinanceIndexRouteImport.update({
+  id: '/finance/',
+  path: '/finance/',
   getParentRoute: () => AppCabinetRoute,
 } as any)
 const AppCabinetInventoryIndexRoute =
@@ -241,6 +278,16 @@ const AppCabinetNotificationsIndexRoute =
     path: '/notifications/',
     getParentRoute: () => AppCabinetRoute,
   } as any)
+const AppCabinetOrdersIndexRoute = AppCabinetOrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetOrdersNewRoute = AppCabinetOrdersNewRouteImport.update({
+  id: '/orders/new',
+  path: '/orders/new',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
 const AppCabinetPipelineIndexRoute = AppCabinetPipelineIndexRouteImport.update({
   id: '/pipeline/',
   path: '/pipeline/',
@@ -257,6 +304,16 @@ const AppCabinetPriceBooksNewRoute = AppCabinetPriceBooksNewRouteImport.update({
   path: '/price-books/new',
   getParentRoute: () => AppCabinetRoute,
 } as any)
+const AppCabinetProjectsIndexRoute = AppCabinetProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetProjectsNewRoute = AppCabinetProjectsNewRouteImport.update({
+  id: '/projects/new',
+  path: '/projects/new',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
 const AppCabinetQuotesIndexRoute = AppCabinetQuotesIndexRouteImport.update({
   id: '/quotes/',
   path: '/quotes/',
@@ -265,6 +322,16 @@ const AppCabinetQuotesIndexRoute = AppCabinetQuotesIndexRouteImport.update({
 const AppCabinetQuotesNewRoute = AppCabinetQuotesNewRouteImport.update({
   id: '/quotes/new',
   path: '/quotes/new',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetSellersIndexRoute = AppCabinetSellersIndexRouteImport.update({
+  id: '/sellers/',
+  path: '/sellers/',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetSellersNewRoute = AppCabinetSellersNewRouteImport.update({
+  id: '/sellers/new',
+  path: '/sellers/new',
   getParentRoute: () => AppCabinetRoute,
 } as any)
 const AppCabinetSupportIndexRoute = AppCabinetSupportIndexRouteImport.update({
@@ -287,6 +354,16 @@ const AppCabinetTasksNewRoute = AppCabinetTasksNewRouteImport.update({
   path: '/tasks/new',
   getParentRoute: () => AppCabinetRoute,
 } as any)
+const AppCabinetTeamIndexRoute = AppCabinetTeamIndexRouteImport.update({
+  id: '/team/',
+  path: '/team/',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetTeamIdRoute = AppCabinetTeamIdRouteImport.update({
+  id: '/team/$id',
+  path: '/team/$id',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
 const AppCabinetTimeTrackingIndexRoute =
   AppCabinetTimeTrackingIndexRouteImport.update({
     id: '/time-tracking/',
@@ -302,6 +379,23 @@ const AppCabinetWikiNewRoute = AppCabinetWikiNewRouteImport.update({
   id: '/wiki/new',
   path: '/wiki/new',
   getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetWorkspacesIndexRoute =
+  AppCabinetWorkspacesIndexRouteImport.update({
+    id: '/workspaces/',
+    path: '/workspaces/',
+    getParentRoute: () => AppCabinetRoute,
+  } as any)
+const AppAdminOrganizationsIndexRoute =
+  AppAdminOrganizationsIndexRouteImport.update({
+    id: '/app/admin/organizations/',
+    path: '/app/admin/organizations/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AppAdminOrganizationsIdRoute = AppAdminOrganizationsIdRouteImport.update({
+  id: '/app/admin/organizations/$id',
+  path: '/app/admin/organizations/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppAdminPermissionsIndexRoute =
   AppAdminPermissionsIndexRouteImport.update({
@@ -339,18 +433,6 @@ const AppAdminUsersNewRoute = AppAdminUsersNewRouteImport.update({
   path: '/app/admin/users/new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppCabinetAccountsIdIndexRoute =
-  AppCabinetAccountsIdIndexRouteImport.update({
-    id: '/accounts/$id/',
-    path: '/accounts/$id/',
-    getParentRoute: () => AppCabinetRoute,
-  } as any)
-const AppCabinetAccountsIdEditRoute =
-  AppCabinetAccountsIdEditRouteImport.update({
-    id: '/accounts/$id/edit',
-    path: '/accounts/$id/edit',
-    getParentRoute: () => AppCabinetRoute,
-  } as any)
 const AppCabinetAutomationIdIndexRoute =
   AppCabinetAutomationIdIndexRouteImport.update({
     id: '/automation/$id/',
@@ -373,6 +455,18 @@ const AppCabinetContactsIdEditRoute =
   AppCabinetContactsIdEditRouteImport.update({
     id: '/contacts/$id/edit',
     path: '/contacts/$id/edit',
+    getParentRoute: () => AppCabinetRoute,
+  } as any)
+const AppCabinetCustomersIdIndexRoute =
+  AppCabinetCustomersIdIndexRouteImport.update({
+    id: '/customers/$id/',
+    path: '/customers/$id/',
+    getParentRoute: () => AppCabinetRoute,
+  } as any)
+const AppCabinetCustomersIdEditRoute =
+  AppCabinetCustomersIdEditRouteImport.update({
+    id: '/customers/$id/edit',
+    path: '/customers/$id/edit',
     getParentRoute: () => AppCabinetRoute,
   } as any)
 const AppCabinetDocumentsIdIndexRoute =
@@ -409,6 +503,16 @@ const AppCabinetLeadsIdEditRoute = AppCabinetLeadsIdEditRouteImport.update({
   path: '/leads/$id/edit',
   getParentRoute: () => AppCabinetRoute,
 } as any)
+const AppCabinetOrdersIdIndexRoute = AppCabinetOrdersIdIndexRouteImport.update({
+  id: '/orders/$id/',
+  path: '/orders/$id/',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetOrdersIdEditRoute = AppCabinetOrdersIdEditRouteImport.update({
+  id: '/orders/$id/edit',
+  path: '/orders/$id/edit',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
 const AppCabinetPriceBooksIdIndexRoute =
   AppCabinetPriceBooksIdIndexRouteImport.update({
     id: '/price-books/$id/',
@@ -421,6 +525,24 @@ const AppCabinetPriceBooksIdEditRoute =
     path: '/price-books/$id/edit',
     getParentRoute: () => AppCabinetRoute,
   } as any)
+const AppCabinetProjectsIdIndexRoute =
+  AppCabinetProjectsIdIndexRouteImport.update({
+    id: '/projects/$id/',
+    path: '/projects/$id/',
+    getParentRoute: () => AppCabinetRoute,
+  } as any)
+const AppCabinetProjectsIdEditRoute =
+  AppCabinetProjectsIdEditRouteImport.update({
+    id: '/projects/$id/edit',
+    path: '/projects/$id/edit',
+    getParentRoute: () => AppCabinetRoute,
+  } as any)
+const AppCabinetProjectsIdFeatureRoute =
+  AppCabinetProjectsIdFeatureRouteImport.update({
+    id: '/projects/$id/feature',
+    path: '/projects/$id/feature',
+    getParentRoute: () => AppCabinetRoute,
+  } as any)
 const AppCabinetQuotesIdIndexRoute = AppCabinetQuotesIdIndexRouteImport.update({
   id: '/quotes/$id/',
   path: '/quotes/$id/',
@@ -429,6 +551,17 @@ const AppCabinetQuotesIdIndexRoute = AppCabinetQuotesIdIndexRouteImport.update({
 const AppCabinetQuotesIdEditRoute = AppCabinetQuotesIdEditRouteImport.update({
   id: '/quotes/$id/edit',
   path: '/quotes/$id/edit',
+  getParentRoute: () => AppCabinetRoute,
+} as any)
+const AppCabinetSellersIdIndexRoute =
+  AppCabinetSellersIdIndexRouteImport.update({
+    id: '/sellers/$id/',
+    path: '/sellers/$id/',
+    getParentRoute: () => AppCabinetRoute,
+  } as any)
+const AppCabinetSellersIdEditRoute = AppCabinetSellersIdEditRouteImport.update({
+  id: '/sellers/$id/edit',
+  path: '/sellers/$id/edit',
   getParentRoute: () => AppCabinetRoute,
 } as any)
 const AppCabinetSupportIdIndexRoute =
@@ -483,10 +616,10 @@ const AppAdminUsersIdEditRoute = AppAdminUsersIdEditRouteImport.update({
   path: '/app/admin/users/$id/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppCabinetAccountsIdContactsNewRoute =
-  AppCabinetAccountsIdContactsNewRouteImport.update({
-    id: '/accounts/$id/contacts/new',
-    path: '/accounts/$id/contacts/new',
+const AppCabinetCustomersIdContactsNewRoute =
+  AppCabinetCustomersIdContactsNewRouteImport.update({
+    id: '/customers/$id/contacts/new',
+    path: '/customers/$id/contacts/new',
     getParentRoute: () => AppCabinetRoute,
   } as any)
 
@@ -499,55 +632,73 @@ export interface FileRoutesByFullPath {
   '/app/signup': typeof AppSignupRoute
   '/app/verify': typeof AppVerifyRoute
   '/app/account': typeof AppCabinetAccountRoute
+  '/app/data': typeof AppCabinetDataRoute
+  '/app/integrations': typeof AppCabinetIntegrationsRoute
+  '/app/workspace': typeof AppCabinetWorkspaceRoute
   '/app/admin/login': typeof AppAdminLoginRoute
   '/app/admin/profile': typeof AppAdminProfileRoute
   '/app/admin/sessions': typeof AppAdminSessionsRoute
-  '/app/admin/workspace': typeof AppAdminWorkspaceRoute
   '/app/': typeof AppCabinetIndexRoute
   '/app/admin/': typeof AppAdminIndexRoute
-  '/app/accounts/new': typeof AppCabinetAccountsNewRoute
   '/app/automation/new': typeof AppCabinetAutomationNewRoute
   '/app/comments/new': typeof AppCabinetCommentsNewRoute
   '/app/contacts/new': typeof AppCabinetContactsNewRoute
+  '/app/customers/new': typeof AppCabinetCustomersNewRoute
   '/app/documents/new': typeof AppCabinetDocumentsNewRoute
   '/app/inventory/new': typeof AppCabinetInventoryNewRoute
   '/app/leads/new': typeof AppCabinetLeadsNewRoute
+  '/app/orders/new': typeof AppCabinetOrdersNewRoute
   '/app/price-books/new': typeof AppCabinetPriceBooksNewRoute
+  '/app/projects/new': typeof AppCabinetProjectsNewRoute
   '/app/quotes/new': typeof AppCabinetQuotesNewRoute
+  '/app/sellers/new': typeof AppCabinetSellersNewRoute
   '/app/support/new': typeof AppCabinetSupportNewRoute
   '/app/tasks/new': typeof AppCabinetTasksNewRoute
+  '/app/team/$id': typeof AppCabinetTeamIdRoute
   '/app/wiki/new': typeof AppCabinetWikiNewRoute
+  '/app/admin/organizations/$id': typeof AppAdminOrganizationsIdRoute
   '/app/admin/permissions/new': typeof AppAdminPermissionsNewRoute
   '/app/admin/roles/new': typeof AppAdminRolesNewRoute
   '/app/admin/tasks/new': typeof AppAdminTasksNewRoute
   '/app/admin/users/new': typeof AppAdminUsersNewRoute
-  '/app/accounts/': typeof AppCabinetAccountsIndexRoute
   '/app/analytics/': typeof AppCabinetAnalyticsIndexRoute
   '/app/automation/': typeof AppCabinetAutomationIndexRoute
   '/app/comments/': typeof AppCabinetCommentsIndexRoute
   '/app/contacts/': typeof AppCabinetContactsIndexRoute
+  '/app/customers/': typeof AppCabinetCustomersIndexRoute
   '/app/documents/': typeof AppCabinetDocumentsIndexRoute
+  '/app/finance/': typeof AppCabinetFinanceIndexRoute
   '/app/inventory/': typeof AppCabinetInventoryIndexRoute
   '/app/leads/': typeof AppCabinetLeadsIndexRoute
   '/app/notifications/': typeof AppCabinetNotificationsIndexRoute
+  '/app/orders/': typeof AppCabinetOrdersIndexRoute
   '/app/pipeline/': typeof AppCabinetPipelineIndexRoute
   '/app/price-books/': typeof AppCabinetPriceBooksIndexRoute
+  '/app/projects/': typeof AppCabinetProjectsIndexRoute
   '/app/quotes/': typeof AppCabinetQuotesIndexRoute
+  '/app/sellers/': typeof AppCabinetSellersIndexRoute
   '/app/support/': typeof AppCabinetSupportIndexRoute
   '/app/tasks/': typeof AppCabinetTasksIndexRoute
+  '/app/team/': typeof AppCabinetTeamIndexRoute
   '/app/time-tracking/': typeof AppCabinetTimeTrackingIndexRoute
   '/app/wiki/': typeof AppCabinetWikiIndexRoute
+  '/app/workspaces/': typeof AppCabinetWorkspacesIndexRoute
+  '/app/admin/organizations/': typeof AppAdminOrganizationsIndexRoute
   '/app/admin/permissions/': typeof AppAdminPermissionsIndexRoute
   '/app/admin/roles/': typeof AppAdminRolesIndexRoute
   '/app/admin/tasks/': typeof AppAdminTasksIndexRoute
-  '/app/accounts/$id/edit': typeof AppCabinetAccountsIdEditRoute
   '/app/automation/$id/edit': typeof AppCabinetAutomationIdEditRoute
   '/app/contacts/$id/edit': typeof AppCabinetContactsIdEditRoute
+  '/app/customers/$id/edit': typeof AppCabinetCustomersIdEditRoute
   '/app/documents/$id/edit': typeof AppCabinetDocumentsIdEditRoute
   '/app/inventory/$id/edit': typeof AppCabinetInventoryIdEditRoute
   '/app/leads/$id/edit': typeof AppCabinetLeadsIdEditRoute
+  '/app/orders/$id/edit': typeof AppCabinetOrdersIdEditRoute
   '/app/price-books/$id/edit': typeof AppCabinetPriceBooksIdEditRoute
+  '/app/projects/$id/edit': typeof AppCabinetProjectsIdEditRoute
+  '/app/projects/$id/feature': typeof AppCabinetProjectsIdFeatureRoute
   '/app/quotes/$id/edit': typeof AppCabinetQuotesIdEditRoute
+  '/app/sellers/$id/edit': typeof AppCabinetSellersIdEditRoute
   '/app/support/$id/edit': typeof AppCabinetSupportIdEditRoute
   '/app/tasks/$id/edit': typeof AppCabinetTasksIdEditRoute
   '/app/wiki/$id/edit': typeof AppCabinetWikiIdEditRoute
@@ -555,18 +706,21 @@ export interface FileRoutesByFullPath {
   '/app/admin/roles/$id/edit': typeof AppAdminRolesIdEditRoute
   '/app/admin/tasks/$id/edit': typeof AppAdminTasksIdEditRoute
   '/app/admin/users/$id/edit': typeof AppAdminUsersIdEditRoute
-  '/app/accounts/$id/': typeof AppCabinetAccountsIdIndexRoute
   '/app/automation/$id/': typeof AppCabinetAutomationIdIndexRoute
   '/app/contacts/$id/': typeof AppCabinetContactsIdIndexRoute
+  '/app/customers/$id/': typeof AppCabinetCustomersIdIndexRoute
   '/app/documents/$id/': typeof AppCabinetDocumentsIdIndexRoute
   '/app/inventory/$id/': typeof AppCabinetInventoryIdIndexRoute
   '/app/leads/$id/': typeof AppCabinetLeadsIdIndexRoute
+  '/app/orders/$id/': typeof AppCabinetOrdersIdIndexRoute
   '/app/price-books/$id/': typeof AppCabinetPriceBooksIdIndexRoute
+  '/app/projects/$id/': typeof AppCabinetProjectsIdIndexRoute
   '/app/quotes/$id/': typeof AppCabinetQuotesIdIndexRoute
+  '/app/sellers/$id/': typeof AppCabinetSellersIdIndexRoute
   '/app/support/$id/': typeof AppCabinetSupportIdIndexRoute
   '/app/tasks/$id/': typeof AppCabinetTasksIdIndexRoute
   '/app/wiki/$id/': typeof AppCabinetWikiIdIndexRoute
-  '/app/accounts/$id/contacts/new': typeof AppCabinetAccountsIdContactsNewRoute
+  '/app/customers/$id/contacts/new': typeof AppCabinetCustomersIdContactsNewRoute
 }
 export interface FileRoutesByTo {
   '/app/demo': typeof AppDemoRoute
@@ -576,55 +730,73 @@ export interface FileRoutesByTo {
   '/app/signup': typeof AppSignupRoute
   '/app/verify': typeof AppVerifyRoute
   '/app/account': typeof AppCabinetAccountRoute
+  '/app/data': typeof AppCabinetDataRoute
+  '/app/integrations': typeof AppCabinetIntegrationsRoute
+  '/app/workspace': typeof AppCabinetWorkspaceRoute
   '/app/admin/login': typeof AppAdminLoginRoute
   '/app/admin/profile': typeof AppAdminProfileRoute
   '/app/admin/sessions': typeof AppAdminSessionsRoute
-  '/app/admin/workspace': typeof AppAdminWorkspaceRoute
   '/app': typeof AppCabinetIndexRoute
   '/app/admin': typeof AppAdminIndexRoute
-  '/app/accounts/new': typeof AppCabinetAccountsNewRoute
   '/app/automation/new': typeof AppCabinetAutomationNewRoute
   '/app/comments/new': typeof AppCabinetCommentsNewRoute
   '/app/contacts/new': typeof AppCabinetContactsNewRoute
+  '/app/customers/new': typeof AppCabinetCustomersNewRoute
   '/app/documents/new': typeof AppCabinetDocumentsNewRoute
   '/app/inventory/new': typeof AppCabinetInventoryNewRoute
   '/app/leads/new': typeof AppCabinetLeadsNewRoute
+  '/app/orders/new': typeof AppCabinetOrdersNewRoute
   '/app/price-books/new': typeof AppCabinetPriceBooksNewRoute
+  '/app/projects/new': typeof AppCabinetProjectsNewRoute
   '/app/quotes/new': typeof AppCabinetQuotesNewRoute
+  '/app/sellers/new': typeof AppCabinetSellersNewRoute
   '/app/support/new': typeof AppCabinetSupportNewRoute
   '/app/tasks/new': typeof AppCabinetTasksNewRoute
+  '/app/team/$id': typeof AppCabinetTeamIdRoute
   '/app/wiki/new': typeof AppCabinetWikiNewRoute
+  '/app/admin/organizations/$id': typeof AppAdminOrganizationsIdRoute
   '/app/admin/permissions/new': typeof AppAdminPermissionsNewRoute
   '/app/admin/roles/new': typeof AppAdminRolesNewRoute
   '/app/admin/tasks/new': typeof AppAdminTasksNewRoute
   '/app/admin/users/new': typeof AppAdminUsersNewRoute
-  '/app/accounts': typeof AppCabinetAccountsIndexRoute
   '/app/analytics': typeof AppCabinetAnalyticsIndexRoute
   '/app/automation': typeof AppCabinetAutomationIndexRoute
   '/app/comments': typeof AppCabinetCommentsIndexRoute
   '/app/contacts': typeof AppCabinetContactsIndexRoute
+  '/app/customers': typeof AppCabinetCustomersIndexRoute
   '/app/documents': typeof AppCabinetDocumentsIndexRoute
+  '/app/finance': typeof AppCabinetFinanceIndexRoute
   '/app/inventory': typeof AppCabinetInventoryIndexRoute
   '/app/leads': typeof AppCabinetLeadsIndexRoute
   '/app/notifications': typeof AppCabinetNotificationsIndexRoute
+  '/app/orders': typeof AppCabinetOrdersIndexRoute
   '/app/pipeline': typeof AppCabinetPipelineIndexRoute
   '/app/price-books': typeof AppCabinetPriceBooksIndexRoute
+  '/app/projects': typeof AppCabinetProjectsIndexRoute
   '/app/quotes': typeof AppCabinetQuotesIndexRoute
+  '/app/sellers': typeof AppCabinetSellersIndexRoute
   '/app/support': typeof AppCabinetSupportIndexRoute
   '/app/tasks': typeof AppCabinetTasksIndexRoute
+  '/app/team': typeof AppCabinetTeamIndexRoute
   '/app/time-tracking': typeof AppCabinetTimeTrackingIndexRoute
   '/app/wiki': typeof AppCabinetWikiIndexRoute
+  '/app/workspaces': typeof AppCabinetWorkspacesIndexRoute
+  '/app/admin/organizations': typeof AppAdminOrganizationsIndexRoute
   '/app/admin/permissions': typeof AppAdminPermissionsIndexRoute
   '/app/admin/roles': typeof AppAdminRolesIndexRoute
   '/app/admin/tasks': typeof AppAdminTasksIndexRoute
-  '/app/accounts/$id/edit': typeof AppCabinetAccountsIdEditRoute
   '/app/automation/$id/edit': typeof AppCabinetAutomationIdEditRoute
   '/app/contacts/$id/edit': typeof AppCabinetContactsIdEditRoute
+  '/app/customers/$id/edit': typeof AppCabinetCustomersIdEditRoute
   '/app/documents/$id/edit': typeof AppCabinetDocumentsIdEditRoute
   '/app/inventory/$id/edit': typeof AppCabinetInventoryIdEditRoute
   '/app/leads/$id/edit': typeof AppCabinetLeadsIdEditRoute
+  '/app/orders/$id/edit': typeof AppCabinetOrdersIdEditRoute
   '/app/price-books/$id/edit': typeof AppCabinetPriceBooksIdEditRoute
+  '/app/projects/$id/edit': typeof AppCabinetProjectsIdEditRoute
+  '/app/projects/$id/feature': typeof AppCabinetProjectsIdFeatureRoute
   '/app/quotes/$id/edit': typeof AppCabinetQuotesIdEditRoute
+  '/app/sellers/$id/edit': typeof AppCabinetSellersIdEditRoute
   '/app/support/$id/edit': typeof AppCabinetSupportIdEditRoute
   '/app/tasks/$id/edit': typeof AppCabinetTasksIdEditRoute
   '/app/wiki/$id/edit': typeof AppCabinetWikiIdEditRoute
@@ -632,18 +804,21 @@ export interface FileRoutesByTo {
   '/app/admin/roles/$id/edit': typeof AppAdminRolesIdEditRoute
   '/app/admin/tasks/$id/edit': typeof AppAdminTasksIdEditRoute
   '/app/admin/users/$id/edit': typeof AppAdminUsersIdEditRoute
-  '/app/accounts/$id': typeof AppCabinetAccountsIdIndexRoute
   '/app/automation/$id': typeof AppCabinetAutomationIdIndexRoute
   '/app/contacts/$id': typeof AppCabinetContactsIdIndexRoute
+  '/app/customers/$id': typeof AppCabinetCustomersIdIndexRoute
   '/app/documents/$id': typeof AppCabinetDocumentsIdIndexRoute
   '/app/inventory/$id': typeof AppCabinetInventoryIdIndexRoute
   '/app/leads/$id': typeof AppCabinetLeadsIdIndexRoute
+  '/app/orders/$id': typeof AppCabinetOrdersIdIndexRoute
   '/app/price-books/$id': typeof AppCabinetPriceBooksIdIndexRoute
+  '/app/projects/$id': typeof AppCabinetProjectsIdIndexRoute
   '/app/quotes/$id': typeof AppCabinetQuotesIdIndexRoute
+  '/app/sellers/$id': typeof AppCabinetSellersIdIndexRoute
   '/app/support/$id': typeof AppCabinetSupportIdIndexRoute
   '/app/tasks/$id': typeof AppCabinetTasksIdIndexRoute
   '/app/wiki/$id': typeof AppCabinetWikiIdIndexRoute
-  '/app/accounts/$id/contacts/new': typeof AppCabinetAccountsIdContactsNewRoute
+  '/app/customers/$id/contacts/new': typeof AppCabinetCustomersIdContactsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -655,55 +830,73 @@ export interface FileRoutesById {
   '/app/signup': typeof AppSignupRoute
   '/app/verify': typeof AppVerifyRoute
   '/app/_cabinet/account': typeof AppCabinetAccountRoute
+  '/app/_cabinet/data': typeof AppCabinetDataRoute
+  '/app/_cabinet/integrations': typeof AppCabinetIntegrationsRoute
+  '/app/_cabinet/workspace': typeof AppCabinetWorkspaceRoute
   '/app/admin/login': typeof AppAdminLoginRoute
   '/app/admin/profile': typeof AppAdminProfileRoute
   '/app/admin/sessions': typeof AppAdminSessionsRoute
-  '/app/admin/workspace': typeof AppAdminWorkspaceRoute
   '/app/_cabinet/': typeof AppCabinetIndexRoute
   '/app/admin/': typeof AppAdminIndexRoute
-  '/app/_cabinet/accounts/new': typeof AppCabinetAccountsNewRoute
   '/app/_cabinet/automation/new': typeof AppCabinetAutomationNewRoute
   '/app/_cabinet/comments/new': typeof AppCabinetCommentsNewRoute
   '/app/_cabinet/contacts/new': typeof AppCabinetContactsNewRoute
+  '/app/_cabinet/customers/new': typeof AppCabinetCustomersNewRoute
   '/app/_cabinet/documents/new': typeof AppCabinetDocumentsNewRoute
   '/app/_cabinet/inventory/new': typeof AppCabinetInventoryNewRoute
   '/app/_cabinet/leads/new': typeof AppCabinetLeadsNewRoute
+  '/app/_cabinet/orders/new': typeof AppCabinetOrdersNewRoute
   '/app/_cabinet/price-books/new': typeof AppCabinetPriceBooksNewRoute
+  '/app/_cabinet/projects/new': typeof AppCabinetProjectsNewRoute
   '/app/_cabinet/quotes/new': typeof AppCabinetQuotesNewRoute
+  '/app/_cabinet/sellers/new': typeof AppCabinetSellersNewRoute
   '/app/_cabinet/support/new': typeof AppCabinetSupportNewRoute
   '/app/_cabinet/tasks/new': typeof AppCabinetTasksNewRoute
+  '/app/_cabinet/team/$id': typeof AppCabinetTeamIdRoute
   '/app/_cabinet/wiki/new': typeof AppCabinetWikiNewRoute
+  '/app/admin/organizations/$id': typeof AppAdminOrganizationsIdRoute
   '/app/admin/permissions/new': typeof AppAdminPermissionsNewRoute
   '/app/admin/roles/new': typeof AppAdminRolesNewRoute
   '/app/admin/tasks/new': typeof AppAdminTasksNewRoute
   '/app/admin/users/new': typeof AppAdminUsersNewRoute
-  '/app/_cabinet/accounts/': typeof AppCabinetAccountsIndexRoute
   '/app/_cabinet/analytics/': typeof AppCabinetAnalyticsIndexRoute
   '/app/_cabinet/automation/': typeof AppCabinetAutomationIndexRoute
   '/app/_cabinet/comments/': typeof AppCabinetCommentsIndexRoute
   '/app/_cabinet/contacts/': typeof AppCabinetContactsIndexRoute
+  '/app/_cabinet/customers/': typeof AppCabinetCustomersIndexRoute
   '/app/_cabinet/documents/': typeof AppCabinetDocumentsIndexRoute
+  '/app/_cabinet/finance/': typeof AppCabinetFinanceIndexRoute
   '/app/_cabinet/inventory/': typeof AppCabinetInventoryIndexRoute
   '/app/_cabinet/leads/': typeof AppCabinetLeadsIndexRoute
   '/app/_cabinet/notifications/': typeof AppCabinetNotificationsIndexRoute
+  '/app/_cabinet/orders/': typeof AppCabinetOrdersIndexRoute
   '/app/_cabinet/pipeline/': typeof AppCabinetPipelineIndexRoute
   '/app/_cabinet/price-books/': typeof AppCabinetPriceBooksIndexRoute
+  '/app/_cabinet/projects/': typeof AppCabinetProjectsIndexRoute
   '/app/_cabinet/quotes/': typeof AppCabinetQuotesIndexRoute
+  '/app/_cabinet/sellers/': typeof AppCabinetSellersIndexRoute
   '/app/_cabinet/support/': typeof AppCabinetSupportIndexRoute
   '/app/_cabinet/tasks/': typeof AppCabinetTasksIndexRoute
+  '/app/_cabinet/team/': typeof AppCabinetTeamIndexRoute
   '/app/_cabinet/time-tracking/': typeof AppCabinetTimeTrackingIndexRoute
   '/app/_cabinet/wiki/': typeof AppCabinetWikiIndexRoute
+  '/app/_cabinet/workspaces/': typeof AppCabinetWorkspacesIndexRoute
+  '/app/admin/organizations/': typeof AppAdminOrganizationsIndexRoute
   '/app/admin/permissions/': typeof AppAdminPermissionsIndexRoute
   '/app/admin/roles/': typeof AppAdminRolesIndexRoute
   '/app/admin/tasks/': typeof AppAdminTasksIndexRoute
-  '/app/_cabinet/accounts/$id/edit': typeof AppCabinetAccountsIdEditRoute
   '/app/_cabinet/automation/$id/edit': typeof AppCabinetAutomationIdEditRoute
   '/app/_cabinet/contacts/$id/edit': typeof AppCabinetContactsIdEditRoute
+  '/app/_cabinet/customers/$id/edit': typeof AppCabinetCustomersIdEditRoute
   '/app/_cabinet/documents/$id/edit': typeof AppCabinetDocumentsIdEditRoute
   '/app/_cabinet/inventory/$id/edit': typeof AppCabinetInventoryIdEditRoute
   '/app/_cabinet/leads/$id/edit': typeof AppCabinetLeadsIdEditRoute
+  '/app/_cabinet/orders/$id/edit': typeof AppCabinetOrdersIdEditRoute
   '/app/_cabinet/price-books/$id/edit': typeof AppCabinetPriceBooksIdEditRoute
+  '/app/_cabinet/projects/$id/edit': typeof AppCabinetProjectsIdEditRoute
+  '/app/_cabinet/projects/$id/feature': typeof AppCabinetProjectsIdFeatureRoute
   '/app/_cabinet/quotes/$id/edit': typeof AppCabinetQuotesIdEditRoute
+  '/app/_cabinet/sellers/$id/edit': typeof AppCabinetSellersIdEditRoute
   '/app/_cabinet/support/$id/edit': typeof AppCabinetSupportIdEditRoute
   '/app/_cabinet/tasks/$id/edit': typeof AppCabinetTasksIdEditRoute
   '/app/_cabinet/wiki/$id/edit': typeof AppCabinetWikiIdEditRoute
@@ -711,18 +904,21 @@ export interface FileRoutesById {
   '/app/admin/roles/$id/edit': typeof AppAdminRolesIdEditRoute
   '/app/admin/tasks/$id/edit': typeof AppAdminTasksIdEditRoute
   '/app/admin/users/$id/edit': typeof AppAdminUsersIdEditRoute
-  '/app/_cabinet/accounts/$id/': typeof AppCabinetAccountsIdIndexRoute
   '/app/_cabinet/automation/$id/': typeof AppCabinetAutomationIdIndexRoute
   '/app/_cabinet/contacts/$id/': typeof AppCabinetContactsIdIndexRoute
+  '/app/_cabinet/customers/$id/': typeof AppCabinetCustomersIdIndexRoute
   '/app/_cabinet/documents/$id/': typeof AppCabinetDocumentsIdIndexRoute
   '/app/_cabinet/inventory/$id/': typeof AppCabinetInventoryIdIndexRoute
   '/app/_cabinet/leads/$id/': typeof AppCabinetLeadsIdIndexRoute
+  '/app/_cabinet/orders/$id/': typeof AppCabinetOrdersIdIndexRoute
   '/app/_cabinet/price-books/$id/': typeof AppCabinetPriceBooksIdIndexRoute
+  '/app/_cabinet/projects/$id/': typeof AppCabinetProjectsIdIndexRoute
   '/app/_cabinet/quotes/$id/': typeof AppCabinetQuotesIdIndexRoute
+  '/app/_cabinet/sellers/$id/': typeof AppCabinetSellersIdIndexRoute
   '/app/_cabinet/support/$id/': typeof AppCabinetSupportIdIndexRoute
   '/app/_cabinet/tasks/$id/': typeof AppCabinetTasksIdIndexRoute
   '/app/_cabinet/wiki/$id/': typeof AppCabinetWikiIdIndexRoute
-  '/app/_cabinet/accounts/$id/contacts/new': typeof AppCabinetAccountsIdContactsNewRoute
+  '/app/_cabinet/customers/$id/contacts/new': typeof AppCabinetCustomersIdContactsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -735,55 +931,73 @@ export interface FileRouteTypes {
     | '/app/signup'
     | '/app/verify'
     | '/app/account'
+    | '/app/data'
+    | '/app/integrations'
+    | '/app/workspace'
     | '/app/admin/login'
     | '/app/admin/profile'
     | '/app/admin/sessions'
-    | '/app/admin/workspace'
     | '/app/'
     | '/app/admin/'
-    | '/app/accounts/new'
     | '/app/automation/new'
     | '/app/comments/new'
     | '/app/contacts/new'
+    | '/app/customers/new'
     | '/app/documents/new'
     | '/app/inventory/new'
     | '/app/leads/new'
+    | '/app/orders/new'
     | '/app/price-books/new'
+    | '/app/projects/new'
     | '/app/quotes/new'
+    | '/app/sellers/new'
     | '/app/support/new'
     | '/app/tasks/new'
+    | '/app/team/$id'
     | '/app/wiki/new'
+    | '/app/admin/organizations/$id'
     | '/app/admin/permissions/new'
     | '/app/admin/roles/new'
     | '/app/admin/tasks/new'
     | '/app/admin/users/new'
-    | '/app/accounts/'
     | '/app/analytics/'
     | '/app/automation/'
     | '/app/comments/'
     | '/app/contacts/'
+    | '/app/customers/'
     | '/app/documents/'
+    | '/app/finance/'
     | '/app/inventory/'
     | '/app/leads/'
     | '/app/notifications/'
+    | '/app/orders/'
     | '/app/pipeline/'
     | '/app/price-books/'
+    | '/app/projects/'
     | '/app/quotes/'
+    | '/app/sellers/'
     | '/app/support/'
     | '/app/tasks/'
+    | '/app/team/'
     | '/app/time-tracking/'
     | '/app/wiki/'
+    | '/app/workspaces/'
+    | '/app/admin/organizations/'
     | '/app/admin/permissions/'
     | '/app/admin/roles/'
     | '/app/admin/tasks/'
-    | '/app/accounts/$id/edit'
     | '/app/automation/$id/edit'
     | '/app/contacts/$id/edit'
+    | '/app/customers/$id/edit'
     | '/app/documents/$id/edit'
     | '/app/inventory/$id/edit'
     | '/app/leads/$id/edit'
+    | '/app/orders/$id/edit'
     | '/app/price-books/$id/edit'
+    | '/app/projects/$id/edit'
+    | '/app/projects/$id/feature'
     | '/app/quotes/$id/edit'
+    | '/app/sellers/$id/edit'
     | '/app/support/$id/edit'
     | '/app/tasks/$id/edit'
     | '/app/wiki/$id/edit'
@@ -791,18 +1005,21 @@ export interface FileRouteTypes {
     | '/app/admin/roles/$id/edit'
     | '/app/admin/tasks/$id/edit'
     | '/app/admin/users/$id/edit'
-    | '/app/accounts/$id/'
     | '/app/automation/$id/'
     | '/app/contacts/$id/'
+    | '/app/customers/$id/'
     | '/app/documents/$id/'
     | '/app/inventory/$id/'
     | '/app/leads/$id/'
+    | '/app/orders/$id/'
     | '/app/price-books/$id/'
+    | '/app/projects/$id/'
     | '/app/quotes/$id/'
+    | '/app/sellers/$id/'
     | '/app/support/$id/'
     | '/app/tasks/$id/'
     | '/app/wiki/$id/'
-    | '/app/accounts/$id/contacts/new'
+    | '/app/customers/$id/contacts/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/app/demo'
@@ -812,55 +1029,73 @@ export interface FileRouteTypes {
     | '/app/signup'
     | '/app/verify'
     | '/app/account'
+    | '/app/data'
+    | '/app/integrations'
+    | '/app/workspace'
     | '/app/admin/login'
     | '/app/admin/profile'
     | '/app/admin/sessions'
-    | '/app/admin/workspace'
     | '/app'
     | '/app/admin'
-    | '/app/accounts/new'
     | '/app/automation/new'
     | '/app/comments/new'
     | '/app/contacts/new'
+    | '/app/customers/new'
     | '/app/documents/new'
     | '/app/inventory/new'
     | '/app/leads/new'
+    | '/app/orders/new'
     | '/app/price-books/new'
+    | '/app/projects/new'
     | '/app/quotes/new'
+    | '/app/sellers/new'
     | '/app/support/new'
     | '/app/tasks/new'
+    | '/app/team/$id'
     | '/app/wiki/new'
+    | '/app/admin/organizations/$id'
     | '/app/admin/permissions/new'
     | '/app/admin/roles/new'
     | '/app/admin/tasks/new'
     | '/app/admin/users/new'
-    | '/app/accounts'
     | '/app/analytics'
     | '/app/automation'
     | '/app/comments'
     | '/app/contacts'
+    | '/app/customers'
     | '/app/documents'
+    | '/app/finance'
     | '/app/inventory'
     | '/app/leads'
     | '/app/notifications'
+    | '/app/orders'
     | '/app/pipeline'
     | '/app/price-books'
+    | '/app/projects'
     | '/app/quotes'
+    | '/app/sellers'
     | '/app/support'
     | '/app/tasks'
+    | '/app/team'
     | '/app/time-tracking'
     | '/app/wiki'
+    | '/app/workspaces'
+    | '/app/admin/organizations'
     | '/app/admin/permissions'
     | '/app/admin/roles'
     | '/app/admin/tasks'
-    | '/app/accounts/$id/edit'
     | '/app/automation/$id/edit'
     | '/app/contacts/$id/edit'
+    | '/app/customers/$id/edit'
     | '/app/documents/$id/edit'
     | '/app/inventory/$id/edit'
     | '/app/leads/$id/edit'
+    | '/app/orders/$id/edit'
     | '/app/price-books/$id/edit'
+    | '/app/projects/$id/edit'
+    | '/app/projects/$id/feature'
     | '/app/quotes/$id/edit'
+    | '/app/sellers/$id/edit'
     | '/app/support/$id/edit'
     | '/app/tasks/$id/edit'
     | '/app/wiki/$id/edit'
@@ -868,18 +1103,21 @@ export interface FileRouteTypes {
     | '/app/admin/roles/$id/edit'
     | '/app/admin/tasks/$id/edit'
     | '/app/admin/users/$id/edit'
-    | '/app/accounts/$id'
     | '/app/automation/$id'
     | '/app/contacts/$id'
+    | '/app/customers/$id'
     | '/app/documents/$id'
     | '/app/inventory/$id'
     | '/app/leads/$id'
+    | '/app/orders/$id'
     | '/app/price-books/$id'
+    | '/app/projects/$id'
     | '/app/quotes/$id'
+    | '/app/sellers/$id'
     | '/app/support/$id'
     | '/app/tasks/$id'
     | '/app/wiki/$id'
-    | '/app/accounts/$id/contacts/new'
+    | '/app/customers/$id/contacts/new'
   id:
     | '__root__'
     | '/app/_cabinet'
@@ -890,55 +1128,73 @@ export interface FileRouteTypes {
     | '/app/signup'
     | '/app/verify'
     | '/app/_cabinet/account'
+    | '/app/_cabinet/data'
+    | '/app/_cabinet/integrations'
+    | '/app/_cabinet/workspace'
     | '/app/admin/login'
     | '/app/admin/profile'
     | '/app/admin/sessions'
-    | '/app/admin/workspace'
     | '/app/_cabinet/'
     | '/app/admin/'
-    | '/app/_cabinet/accounts/new'
     | '/app/_cabinet/automation/new'
     | '/app/_cabinet/comments/new'
     | '/app/_cabinet/contacts/new'
+    | '/app/_cabinet/customers/new'
     | '/app/_cabinet/documents/new'
     | '/app/_cabinet/inventory/new'
     | '/app/_cabinet/leads/new'
+    | '/app/_cabinet/orders/new'
     | '/app/_cabinet/price-books/new'
+    | '/app/_cabinet/projects/new'
     | '/app/_cabinet/quotes/new'
+    | '/app/_cabinet/sellers/new'
     | '/app/_cabinet/support/new'
     | '/app/_cabinet/tasks/new'
+    | '/app/_cabinet/team/$id'
     | '/app/_cabinet/wiki/new'
+    | '/app/admin/organizations/$id'
     | '/app/admin/permissions/new'
     | '/app/admin/roles/new'
     | '/app/admin/tasks/new'
     | '/app/admin/users/new'
-    | '/app/_cabinet/accounts/'
     | '/app/_cabinet/analytics/'
     | '/app/_cabinet/automation/'
     | '/app/_cabinet/comments/'
     | '/app/_cabinet/contacts/'
+    | '/app/_cabinet/customers/'
     | '/app/_cabinet/documents/'
+    | '/app/_cabinet/finance/'
     | '/app/_cabinet/inventory/'
     | '/app/_cabinet/leads/'
     | '/app/_cabinet/notifications/'
+    | '/app/_cabinet/orders/'
     | '/app/_cabinet/pipeline/'
     | '/app/_cabinet/price-books/'
+    | '/app/_cabinet/projects/'
     | '/app/_cabinet/quotes/'
+    | '/app/_cabinet/sellers/'
     | '/app/_cabinet/support/'
     | '/app/_cabinet/tasks/'
+    | '/app/_cabinet/team/'
     | '/app/_cabinet/time-tracking/'
     | '/app/_cabinet/wiki/'
+    | '/app/_cabinet/workspaces/'
+    | '/app/admin/organizations/'
     | '/app/admin/permissions/'
     | '/app/admin/roles/'
     | '/app/admin/tasks/'
-    | '/app/_cabinet/accounts/$id/edit'
     | '/app/_cabinet/automation/$id/edit'
     | '/app/_cabinet/contacts/$id/edit'
+    | '/app/_cabinet/customers/$id/edit'
     | '/app/_cabinet/documents/$id/edit'
     | '/app/_cabinet/inventory/$id/edit'
     | '/app/_cabinet/leads/$id/edit'
+    | '/app/_cabinet/orders/$id/edit'
     | '/app/_cabinet/price-books/$id/edit'
+    | '/app/_cabinet/projects/$id/edit'
+    | '/app/_cabinet/projects/$id/feature'
     | '/app/_cabinet/quotes/$id/edit'
+    | '/app/_cabinet/sellers/$id/edit'
     | '/app/_cabinet/support/$id/edit'
     | '/app/_cabinet/tasks/$id/edit'
     | '/app/_cabinet/wiki/$id/edit'
@@ -946,18 +1202,21 @@ export interface FileRouteTypes {
     | '/app/admin/roles/$id/edit'
     | '/app/admin/tasks/$id/edit'
     | '/app/admin/users/$id/edit'
-    | '/app/_cabinet/accounts/$id/'
     | '/app/_cabinet/automation/$id/'
     | '/app/_cabinet/contacts/$id/'
+    | '/app/_cabinet/customers/$id/'
     | '/app/_cabinet/documents/$id/'
     | '/app/_cabinet/inventory/$id/'
     | '/app/_cabinet/leads/$id/'
+    | '/app/_cabinet/orders/$id/'
     | '/app/_cabinet/price-books/$id/'
+    | '/app/_cabinet/projects/$id/'
     | '/app/_cabinet/quotes/$id/'
+    | '/app/_cabinet/sellers/$id/'
     | '/app/_cabinet/support/$id/'
     | '/app/_cabinet/tasks/$id/'
     | '/app/_cabinet/wiki/$id/'
-    | '/app/_cabinet/accounts/$id/contacts/new'
+    | '/app/_cabinet/customers/$id/contacts/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -971,12 +1230,13 @@ export interface RootRouteChildren {
   AppAdminLoginRoute: typeof AppAdminLoginRoute
   AppAdminProfileRoute: typeof AppAdminProfileRoute
   AppAdminSessionsRoute: typeof AppAdminSessionsRoute
-  AppAdminWorkspaceRoute: typeof AppAdminWorkspaceRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
+  AppAdminOrganizationsIdRoute: typeof AppAdminOrganizationsIdRoute
   AppAdminPermissionsNewRoute: typeof AppAdminPermissionsNewRoute
   AppAdminRolesNewRoute: typeof AppAdminRolesNewRoute
   AppAdminTasksNewRoute: typeof AppAdminTasksNewRoute
   AppAdminUsersNewRoute: typeof AppAdminUsersNewRoute
+  AppAdminOrganizationsIndexRoute: typeof AppAdminOrganizationsIndexRoute
   AppAdminPermissionsIndexRoute: typeof AppAdminPermissionsIndexRoute
   AppAdminRolesIndexRoute: typeof AppAdminRolesIndexRoute
   AppAdminTasksIndexRoute: typeof AppAdminTasksIndexRoute
@@ -1051,6 +1311,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCabinetAccountRouteImport
       parentRoute: typeof AppCabinetRoute
     }
+    '/app/_cabinet/data': {
+      id: '/app/_cabinet/data'
+      path: '/data'
+      fullPath: '/app/data'
+      preLoaderRoute: typeof AppCabinetDataRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/integrations': {
+      id: '/app/_cabinet/integrations'
+      path: '/integrations'
+      fullPath: '/app/integrations'
+      preLoaderRoute: typeof AppCabinetIntegrationsRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/workspace': {
+      id: '/app/_cabinet/workspace'
+      path: '/workspace'
+      fullPath: '/app/workspace'
+      preLoaderRoute: typeof AppCabinetWorkspaceRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
     '/app/admin/': {
       id: '/app/admin/'
       path: '/app/admin'
@@ -1078,27 +1359,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/admin/sessions'
       preLoaderRoute: typeof AppAdminSessionsRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/app/admin/workspace': {
-      id: '/app/admin/workspace'
-      path: '/app/admin/workspace'
-      fullPath: '/app/admin/workspace'
-      preLoaderRoute: typeof AppAdminWorkspaceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app/_cabinet/accounts/': {
-      id: '/app/_cabinet/accounts/'
-      path: '/accounts'
-      fullPath: '/app/accounts/'
-      preLoaderRoute: typeof AppCabinetAccountsIndexRouteImport
-      parentRoute: typeof AppCabinetRoute
-    }
-    '/app/_cabinet/accounts/new': {
-      id: '/app/_cabinet/accounts/new'
-      path: '/accounts/new'
-      fullPath: '/app/accounts/new'
-      preLoaderRoute: typeof AppCabinetAccountsNewRouteImport
-      parentRoute: typeof AppCabinetRoute
     }
     '/app/_cabinet/analytics/': {
       id: '/app/_cabinet/analytics/'
@@ -1149,6 +1409,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCabinetContactsNewRouteImport
       parentRoute: typeof AppCabinetRoute
     }
+    '/app/_cabinet/customers/': {
+      id: '/app/_cabinet/customers/'
+      path: '/customers'
+      fullPath: '/app/customers/'
+      preLoaderRoute: typeof AppCabinetCustomersIndexRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/customers/new': {
+      id: '/app/_cabinet/customers/new'
+      path: '/customers/new'
+      fullPath: '/app/customers/new'
+      preLoaderRoute: typeof AppCabinetCustomersNewRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
     '/app/_cabinet/documents/': {
       id: '/app/_cabinet/documents/'
       path: '/documents'
@@ -1161,6 +1435,13 @@ declare module '@tanstack/react-router' {
       path: '/documents/new'
       fullPath: '/app/documents/new'
       preLoaderRoute: typeof AppCabinetDocumentsNewRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/finance/': {
+      id: '/app/_cabinet/finance/'
+      path: '/finance'
+      fullPath: '/app/finance/'
+      preLoaderRoute: typeof AppCabinetFinanceIndexRouteImport
       parentRoute: typeof AppCabinetRoute
     }
     '/app/_cabinet/inventory/': {
@@ -1198,6 +1479,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCabinetNotificationsIndexRouteImport
       parentRoute: typeof AppCabinetRoute
     }
+    '/app/_cabinet/orders/': {
+      id: '/app/_cabinet/orders/'
+      path: '/orders'
+      fullPath: '/app/orders/'
+      preLoaderRoute: typeof AppCabinetOrdersIndexRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/orders/new': {
+      id: '/app/_cabinet/orders/new'
+      path: '/orders/new'
+      fullPath: '/app/orders/new'
+      preLoaderRoute: typeof AppCabinetOrdersNewRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
     '/app/_cabinet/pipeline/': {
       id: '/app/_cabinet/pipeline/'
       path: '/pipeline'
@@ -1219,6 +1514,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCabinetPriceBooksNewRouteImport
       parentRoute: typeof AppCabinetRoute
     }
+    '/app/_cabinet/projects/': {
+      id: '/app/_cabinet/projects/'
+      path: '/projects'
+      fullPath: '/app/projects/'
+      preLoaderRoute: typeof AppCabinetProjectsIndexRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/projects/new': {
+      id: '/app/_cabinet/projects/new'
+      path: '/projects/new'
+      fullPath: '/app/projects/new'
+      preLoaderRoute: typeof AppCabinetProjectsNewRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
     '/app/_cabinet/quotes/': {
       id: '/app/_cabinet/quotes/'
       path: '/quotes'
@@ -1231,6 +1540,20 @@ declare module '@tanstack/react-router' {
       path: '/quotes/new'
       fullPath: '/app/quotes/new'
       preLoaderRoute: typeof AppCabinetQuotesNewRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/sellers/': {
+      id: '/app/_cabinet/sellers/'
+      path: '/sellers'
+      fullPath: '/app/sellers/'
+      preLoaderRoute: typeof AppCabinetSellersIndexRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/sellers/new': {
+      id: '/app/_cabinet/sellers/new'
+      path: '/sellers/new'
+      fullPath: '/app/sellers/new'
+      preLoaderRoute: typeof AppCabinetSellersNewRouteImport
       parentRoute: typeof AppCabinetRoute
     }
     '/app/_cabinet/support/': {
@@ -1261,6 +1584,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCabinetTasksNewRouteImport
       parentRoute: typeof AppCabinetRoute
     }
+    '/app/_cabinet/team/': {
+      id: '/app/_cabinet/team/'
+      path: '/team'
+      fullPath: '/app/team/'
+      preLoaderRoute: typeof AppCabinetTeamIndexRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/team/$id': {
+      id: '/app/_cabinet/team/$id'
+      path: '/team/$id'
+      fullPath: '/app/team/$id'
+      preLoaderRoute: typeof AppCabinetTeamIdRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
     '/app/_cabinet/time-tracking/': {
       id: '/app/_cabinet/time-tracking/'
       path: '/time-tracking'
@@ -1281,6 +1618,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/wiki/new'
       preLoaderRoute: typeof AppCabinetWikiNewRouteImport
       parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/workspaces/': {
+      id: '/app/_cabinet/workspaces/'
+      path: '/workspaces'
+      fullPath: '/app/workspaces/'
+      preLoaderRoute: typeof AppCabinetWorkspacesIndexRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/admin/organizations/': {
+      id: '/app/admin/organizations/'
+      path: '/app/admin/organizations'
+      fullPath: '/app/admin/organizations/'
+      preLoaderRoute: typeof AppAdminOrganizationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/admin/organizations/$id': {
+      id: '/app/admin/organizations/$id'
+      path: '/app/admin/organizations/$id'
+      fullPath: '/app/admin/organizations/$id'
+      preLoaderRoute: typeof AppAdminOrganizationsIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/app/admin/permissions/': {
       id: '/app/admin/permissions/'
@@ -1331,20 +1689,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminUsersNewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/app/_cabinet/accounts/$id/': {
-      id: '/app/_cabinet/accounts/$id/'
-      path: '/accounts/$id'
-      fullPath: '/app/accounts/$id/'
-      preLoaderRoute: typeof AppCabinetAccountsIdIndexRouteImport
-      parentRoute: typeof AppCabinetRoute
-    }
-    '/app/_cabinet/accounts/$id/edit': {
-      id: '/app/_cabinet/accounts/$id/edit'
-      path: '/accounts/$id/edit'
-      fullPath: '/app/accounts/$id/edit'
-      preLoaderRoute: typeof AppCabinetAccountsIdEditRouteImport
-      parentRoute: typeof AppCabinetRoute
-    }
     '/app/_cabinet/automation/$id/': {
       id: '/app/_cabinet/automation/$id/'
       path: '/automation/$id'
@@ -1371,6 +1715,20 @@ declare module '@tanstack/react-router' {
       path: '/contacts/$id/edit'
       fullPath: '/app/contacts/$id/edit'
       preLoaderRoute: typeof AppCabinetContactsIdEditRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/customers/$id/': {
+      id: '/app/_cabinet/customers/$id/'
+      path: '/customers/$id'
+      fullPath: '/app/customers/$id/'
+      preLoaderRoute: typeof AppCabinetCustomersIdIndexRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/customers/$id/edit': {
+      id: '/app/_cabinet/customers/$id/edit'
+      path: '/customers/$id/edit'
+      fullPath: '/app/customers/$id/edit'
+      preLoaderRoute: typeof AppCabinetCustomersIdEditRouteImport
       parentRoute: typeof AppCabinetRoute
     }
     '/app/_cabinet/documents/$id/': {
@@ -1415,6 +1773,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCabinetLeadsIdEditRouteImport
       parentRoute: typeof AppCabinetRoute
     }
+    '/app/_cabinet/orders/$id/': {
+      id: '/app/_cabinet/orders/$id/'
+      path: '/orders/$id'
+      fullPath: '/app/orders/$id/'
+      preLoaderRoute: typeof AppCabinetOrdersIdIndexRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/orders/$id/edit': {
+      id: '/app/_cabinet/orders/$id/edit'
+      path: '/orders/$id/edit'
+      fullPath: '/app/orders/$id/edit'
+      preLoaderRoute: typeof AppCabinetOrdersIdEditRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
     '/app/_cabinet/price-books/$id/': {
       id: '/app/_cabinet/price-books/$id/'
       path: '/price-books/$id'
@@ -1429,6 +1801,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCabinetPriceBooksIdEditRouteImport
       parentRoute: typeof AppCabinetRoute
     }
+    '/app/_cabinet/projects/$id/': {
+      id: '/app/_cabinet/projects/$id/'
+      path: '/projects/$id'
+      fullPath: '/app/projects/$id/'
+      preLoaderRoute: typeof AppCabinetProjectsIdIndexRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/projects/$id/edit': {
+      id: '/app/_cabinet/projects/$id/edit'
+      path: '/projects/$id/edit'
+      fullPath: '/app/projects/$id/edit'
+      preLoaderRoute: typeof AppCabinetProjectsIdEditRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/projects/$id/feature': {
+      id: '/app/_cabinet/projects/$id/feature'
+      path: '/projects/$id/feature'
+      fullPath: '/app/projects/$id/feature'
+      preLoaderRoute: typeof AppCabinetProjectsIdFeatureRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
     '/app/_cabinet/quotes/$id/': {
       id: '/app/_cabinet/quotes/$id/'
       path: '/quotes/$id'
@@ -1441,6 +1834,20 @@ declare module '@tanstack/react-router' {
       path: '/quotes/$id/edit'
       fullPath: '/app/quotes/$id/edit'
       preLoaderRoute: typeof AppCabinetQuotesIdEditRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/sellers/$id/': {
+      id: '/app/_cabinet/sellers/$id/'
+      path: '/sellers/$id'
+      fullPath: '/app/sellers/$id/'
+      preLoaderRoute: typeof AppCabinetSellersIdIndexRouteImport
+      parentRoute: typeof AppCabinetRoute
+    }
+    '/app/_cabinet/sellers/$id/edit': {
+      id: '/app/_cabinet/sellers/$id/edit'
+      path: '/sellers/$id/edit'
+      fullPath: '/app/sellers/$id/edit'
+      preLoaderRoute: typeof AppCabinetSellersIdEditRouteImport
       parentRoute: typeof AppCabinetRoute
     }
     '/app/_cabinet/support/$id/': {
@@ -1513,11 +1920,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminUsersIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/app/_cabinet/accounts/$id/contacts/new': {
-      id: '/app/_cabinet/accounts/$id/contacts/new'
-      path: '/accounts/$id/contacts/new'
-      fullPath: '/app/accounts/$id/contacts/new'
-      preLoaderRoute: typeof AppCabinetAccountsIdContactsNewRouteImport
+    '/app/_cabinet/customers/$id/contacts/new': {
+      id: '/app/_cabinet/customers/$id/contacts/new'
+      path: '/customers/$id/contacts/new'
+      fullPath: '/app/customers/$id/contacts/new'
+      preLoaderRoute: typeof AppCabinetCustomersIdContactsNewRouteImport
       parentRoute: typeof AppCabinetRoute
     }
   }
@@ -1525,114 +1932,154 @@ declare module '@tanstack/react-router' {
 
 interface AppCabinetRouteChildren {
   AppCabinetAccountRoute: typeof AppCabinetAccountRoute
+  AppCabinetDataRoute: typeof AppCabinetDataRoute
+  AppCabinetIntegrationsRoute: typeof AppCabinetIntegrationsRoute
+  AppCabinetWorkspaceRoute: typeof AppCabinetWorkspaceRoute
   AppCabinetIndexRoute: typeof AppCabinetIndexRoute
-  AppCabinetAccountsNewRoute: typeof AppCabinetAccountsNewRoute
   AppCabinetAutomationNewRoute: typeof AppCabinetAutomationNewRoute
   AppCabinetCommentsNewRoute: typeof AppCabinetCommentsNewRoute
   AppCabinetContactsNewRoute: typeof AppCabinetContactsNewRoute
+  AppCabinetCustomersNewRoute: typeof AppCabinetCustomersNewRoute
   AppCabinetDocumentsNewRoute: typeof AppCabinetDocumentsNewRoute
   AppCabinetInventoryNewRoute: typeof AppCabinetInventoryNewRoute
   AppCabinetLeadsNewRoute: typeof AppCabinetLeadsNewRoute
+  AppCabinetOrdersNewRoute: typeof AppCabinetOrdersNewRoute
   AppCabinetPriceBooksNewRoute: typeof AppCabinetPriceBooksNewRoute
+  AppCabinetProjectsNewRoute: typeof AppCabinetProjectsNewRoute
   AppCabinetQuotesNewRoute: typeof AppCabinetQuotesNewRoute
+  AppCabinetSellersNewRoute: typeof AppCabinetSellersNewRoute
   AppCabinetSupportNewRoute: typeof AppCabinetSupportNewRoute
   AppCabinetTasksNewRoute: typeof AppCabinetTasksNewRoute
+  AppCabinetTeamIdRoute: typeof AppCabinetTeamIdRoute
   AppCabinetWikiNewRoute: typeof AppCabinetWikiNewRoute
-  AppCabinetAccountsIndexRoute: typeof AppCabinetAccountsIndexRoute
   AppCabinetAnalyticsIndexRoute: typeof AppCabinetAnalyticsIndexRoute
   AppCabinetAutomationIndexRoute: typeof AppCabinetAutomationIndexRoute
   AppCabinetCommentsIndexRoute: typeof AppCabinetCommentsIndexRoute
   AppCabinetContactsIndexRoute: typeof AppCabinetContactsIndexRoute
+  AppCabinetCustomersIndexRoute: typeof AppCabinetCustomersIndexRoute
   AppCabinetDocumentsIndexRoute: typeof AppCabinetDocumentsIndexRoute
+  AppCabinetFinanceIndexRoute: typeof AppCabinetFinanceIndexRoute
   AppCabinetInventoryIndexRoute: typeof AppCabinetInventoryIndexRoute
   AppCabinetLeadsIndexRoute: typeof AppCabinetLeadsIndexRoute
   AppCabinetNotificationsIndexRoute: typeof AppCabinetNotificationsIndexRoute
+  AppCabinetOrdersIndexRoute: typeof AppCabinetOrdersIndexRoute
   AppCabinetPipelineIndexRoute: typeof AppCabinetPipelineIndexRoute
   AppCabinetPriceBooksIndexRoute: typeof AppCabinetPriceBooksIndexRoute
+  AppCabinetProjectsIndexRoute: typeof AppCabinetProjectsIndexRoute
   AppCabinetQuotesIndexRoute: typeof AppCabinetQuotesIndexRoute
+  AppCabinetSellersIndexRoute: typeof AppCabinetSellersIndexRoute
   AppCabinetSupportIndexRoute: typeof AppCabinetSupportIndexRoute
   AppCabinetTasksIndexRoute: typeof AppCabinetTasksIndexRoute
+  AppCabinetTeamIndexRoute: typeof AppCabinetTeamIndexRoute
   AppCabinetTimeTrackingIndexRoute: typeof AppCabinetTimeTrackingIndexRoute
   AppCabinetWikiIndexRoute: typeof AppCabinetWikiIndexRoute
-  AppCabinetAccountsIdEditRoute: typeof AppCabinetAccountsIdEditRoute
+  AppCabinetWorkspacesIndexRoute: typeof AppCabinetWorkspacesIndexRoute
   AppCabinetAutomationIdEditRoute: typeof AppCabinetAutomationIdEditRoute
   AppCabinetContactsIdEditRoute: typeof AppCabinetContactsIdEditRoute
+  AppCabinetCustomersIdEditRoute: typeof AppCabinetCustomersIdEditRoute
   AppCabinetDocumentsIdEditRoute: typeof AppCabinetDocumentsIdEditRoute
   AppCabinetInventoryIdEditRoute: typeof AppCabinetInventoryIdEditRoute
   AppCabinetLeadsIdEditRoute: typeof AppCabinetLeadsIdEditRoute
+  AppCabinetOrdersIdEditRoute: typeof AppCabinetOrdersIdEditRoute
   AppCabinetPriceBooksIdEditRoute: typeof AppCabinetPriceBooksIdEditRoute
+  AppCabinetProjectsIdEditRoute: typeof AppCabinetProjectsIdEditRoute
+  AppCabinetProjectsIdFeatureRoute: typeof AppCabinetProjectsIdFeatureRoute
   AppCabinetQuotesIdEditRoute: typeof AppCabinetQuotesIdEditRoute
+  AppCabinetSellersIdEditRoute: typeof AppCabinetSellersIdEditRoute
   AppCabinetSupportIdEditRoute: typeof AppCabinetSupportIdEditRoute
   AppCabinetTasksIdEditRoute: typeof AppCabinetTasksIdEditRoute
   AppCabinetWikiIdEditRoute: typeof AppCabinetWikiIdEditRoute
-  AppCabinetAccountsIdIndexRoute: typeof AppCabinetAccountsIdIndexRoute
   AppCabinetAutomationIdIndexRoute: typeof AppCabinetAutomationIdIndexRoute
   AppCabinetContactsIdIndexRoute: typeof AppCabinetContactsIdIndexRoute
+  AppCabinetCustomersIdIndexRoute: typeof AppCabinetCustomersIdIndexRoute
   AppCabinetDocumentsIdIndexRoute: typeof AppCabinetDocumentsIdIndexRoute
   AppCabinetInventoryIdIndexRoute: typeof AppCabinetInventoryIdIndexRoute
   AppCabinetLeadsIdIndexRoute: typeof AppCabinetLeadsIdIndexRoute
+  AppCabinetOrdersIdIndexRoute: typeof AppCabinetOrdersIdIndexRoute
   AppCabinetPriceBooksIdIndexRoute: typeof AppCabinetPriceBooksIdIndexRoute
+  AppCabinetProjectsIdIndexRoute: typeof AppCabinetProjectsIdIndexRoute
   AppCabinetQuotesIdIndexRoute: typeof AppCabinetQuotesIdIndexRoute
+  AppCabinetSellersIdIndexRoute: typeof AppCabinetSellersIdIndexRoute
   AppCabinetSupportIdIndexRoute: typeof AppCabinetSupportIdIndexRoute
   AppCabinetTasksIdIndexRoute: typeof AppCabinetTasksIdIndexRoute
   AppCabinetWikiIdIndexRoute: typeof AppCabinetWikiIdIndexRoute
-  AppCabinetAccountsIdContactsNewRoute: typeof AppCabinetAccountsIdContactsNewRoute
+  AppCabinetCustomersIdContactsNewRoute: typeof AppCabinetCustomersIdContactsNewRoute
 }
 
 const AppCabinetRouteChildren: AppCabinetRouteChildren = {
   AppCabinetAccountRoute: AppCabinetAccountRoute,
+  AppCabinetDataRoute: AppCabinetDataRoute,
+  AppCabinetIntegrationsRoute: AppCabinetIntegrationsRoute,
+  AppCabinetWorkspaceRoute: AppCabinetWorkspaceRoute,
   AppCabinetIndexRoute: AppCabinetIndexRoute,
-  AppCabinetAccountsNewRoute: AppCabinetAccountsNewRoute,
   AppCabinetAutomationNewRoute: AppCabinetAutomationNewRoute,
   AppCabinetCommentsNewRoute: AppCabinetCommentsNewRoute,
   AppCabinetContactsNewRoute: AppCabinetContactsNewRoute,
+  AppCabinetCustomersNewRoute: AppCabinetCustomersNewRoute,
   AppCabinetDocumentsNewRoute: AppCabinetDocumentsNewRoute,
   AppCabinetInventoryNewRoute: AppCabinetInventoryNewRoute,
   AppCabinetLeadsNewRoute: AppCabinetLeadsNewRoute,
+  AppCabinetOrdersNewRoute: AppCabinetOrdersNewRoute,
   AppCabinetPriceBooksNewRoute: AppCabinetPriceBooksNewRoute,
+  AppCabinetProjectsNewRoute: AppCabinetProjectsNewRoute,
   AppCabinetQuotesNewRoute: AppCabinetQuotesNewRoute,
+  AppCabinetSellersNewRoute: AppCabinetSellersNewRoute,
   AppCabinetSupportNewRoute: AppCabinetSupportNewRoute,
   AppCabinetTasksNewRoute: AppCabinetTasksNewRoute,
+  AppCabinetTeamIdRoute: AppCabinetTeamIdRoute,
   AppCabinetWikiNewRoute: AppCabinetWikiNewRoute,
-  AppCabinetAccountsIndexRoute: AppCabinetAccountsIndexRoute,
   AppCabinetAnalyticsIndexRoute: AppCabinetAnalyticsIndexRoute,
   AppCabinetAutomationIndexRoute: AppCabinetAutomationIndexRoute,
   AppCabinetCommentsIndexRoute: AppCabinetCommentsIndexRoute,
   AppCabinetContactsIndexRoute: AppCabinetContactsIndexRoute,
+  AppCabinetCustomersIndexRoute: AppCabinetCustomersIndexRoute,
   AppCabinetDocumentsIndexRoute: AppCabinetDocumentsIndexRoute,
+  AppCabinetFinanceIndexRoute: AppCabinetFinanceIndexRoute,
   AppCabinetInventoryIndexRoute: AppCabinetInventoryIndexRoute,
   AppCabinetLeadsIndexRoute: AppCabinetLeadsIndexRoute,
   AppCabinetNotificationsIndexRoute: AppCabinetNotificationsIndexRoute,
+  AppCabinetOrdersIndexRoute: AppCabinetOrdersIndexRoute,
   AppCabinetPipelineIndexRoute: AppCabinetPipelineIndexRoute,
   AppCabinetPriceBooksIndexRoute: AppCabinetPriceBooksIndexRoute,
+  AppCabinetProjectsIndexRoute: AppCabinetProjectsIndexRoute,
   AppCabinetQuotesIndexRoute: AppCabinetQuotesIndexRoute,
+  AppCabinetSellersIndexRoute: AppCabinetSellersIndexRoute,
   AppCabinetSupportIndexRoute: AppCabinetSupportIndexRoute,
   AppCabinetTasksIndexRoute: AppCabinetTasksIndexRoute,
+  AppCabinetTeamIndexRoute: AppCabinetTeamIndexRoute,
   AppCabinetTimeTrackingIndexRoute: AppCabinetTimeTrackingIndexRoute,
   AppCabinetWikiIndexRoute: AppCabinetWikiIndexRoute,
-  AppCabinetAccountsIdEditRoute: AppCabinetAccountsIdEditRoute,
+  AppCabinetWorkspacesIndexRoute: AppCabinetWorkspacesIndexRoute,
   AppCabinetAutomationIdEditRoute: AppCabinetAutomationIdEditRoute,
   AppCabinetContactsIdEditRoute: AppCabinetContactsIdEditRoute,
+  AppCabinetCustomersIdEditRoute: AppCabinetCustomersIdEditRoute,
   AppCabinetDocumentsIdEditRoute: AppCabinetDocumentsIdEditRoute,
   AppCabinetInventoryIdEditRoute: AppCabinetInventoryIdEditRoute,
   AppCabinetLeadsIdEditRoute: AppCabinetLeadsIdEditRoute,
+  AppCabinetOrdersIdEditRoute: AppCabinetOrdersIdEditRoute,
   AppCabinetPriceBooksIdEditRoute: AppCabinetPriceBooksIdEditRoute,
+  AppCabinetProjectsIdEditRoute: AppCabinetProjectsIdEditRoute,
+  AppCabinetProjectsIdFeatureRoute: AppCabinetProjectsIdFeatureRoute,
   AppCabinetQuotesIdEditRoute: AppCabinetQuotesIdEditRoute,
+  AppCabinetSellersIdEditRoute: AppCabinetSellersIdEditRoute,
   AppCabinetSupportIdEditRoute: AppCabinetSupportIdEditRoute,
   AppCabinetTasksIdEditRoute: AppCabinetTasksIdEditRoute,
   AppCabinetWikiIdEditRoute: AppCabinetWikiIdEditRoute,
-  AppCabinetAccountsIdIndexRoute: AppCabinetAccountsIdIndexRoute,
   AppCabinetAutomationIdIndexRoute: AppCabinetAutomationIdIndexRoute,
   AppCabinetContactsIdIndexRoute: AppCabinetContactsIdIndexRoute,
+  AppCabinetCustomersIdIndexRoute: AppCabinetCustomersIdIndexRoute,
   AppCabinetDocumentsIdIndexRoute: AppCabinetDocumentsIdIndexRoute,
   AppCabinetInventoryIdIndexRoute: AppCabinetInventoryIdIndexRoute,
   AppCabinetLeadsIdIndexRoute: AppCabinetLeadsIdIndexRoute,
+  AppCabinetOrdersIdIndexRoute: AppCabinetOrdersIdIndexRoute,
   AppCabinetPriceBooksIdIndexRoute: AppCabinetPriceBooksIdIndexRoute,
+  AppCabinetProjectsIdIndexRoute: AppCabinetProjectsIdIndexRoute,
   AppCabinetQuotesIdIndexRoute: AppCabinetQuotesIdIndexRoute,
+  AppCabinetSellersIdIndexRoute: AppCabinetSellersIdIndexRoute,
   AppCabinetSupportIdIndexRoute: AppCabinetSupportIdIndexRoute,
   AppCabinetTasksIdIndexRoute: AppCabinetTasksIdIndexRoute,
   AppCabinetWikiIdIndexRoute: AppCabinetWikiIdIndexRoute,
-  AppCabinetAccountsIdContactsNewRoute: AppCabinetAccountsIdContactsNewRoute,
+  AppCabinetCustomersIdContactsNewRoute: AppCabinetCustomersIdContactsNewRoute,
 }
 
 const AppCabinetRouteWithChildren = AppCabinetRoute._addFileChildren(
@@ -1650,12 +2097,13 @@ const rootRouteChildren: RootRouteChildren = {
   AppAdminLoginRoute: AppAdminLoginRoute,
   AppAdminProfileRoute: AppAdminProfileRoute,
   AppAdminSessionsRoute: AppAdminSessionsRoute,
-  AppAdminWorkspaceRoute: AppAdminWorkspaceRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
+  AppAdminOrganizationsIdRoute: AppAdminOrganizationsIdRoute,
   AppAdminPermissionsNewRoute: AppAdminPermissionsNewRoute,
   AppAdminRolesNewRoute: AppAdminRolesNewRoute,
   AppAdminTasksNewRoute: AppAdminTasksNewRoute,
   AppAdminUsersNewRoute: AppAdminUsersNewRoute,
+  AppAdminOrganizationsIndexRoute: AppAdminOrganizationsIndexRoute,
   AppAdminPermissionsIndexRoute: AppAdminPermissionsIndexRoute,
   AppAdminRolesIndexRoute: AppAdminRolesIndexRoute,
   AppAdminTasksIndexRoute: AppAdminTasksIndexRoute,
