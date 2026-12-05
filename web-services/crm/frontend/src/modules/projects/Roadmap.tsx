@@ -13,7 +13,12 @@ import { toLines } from './Projects'
 type Tag = [label: string, tone: 'success' | 'warning' | 'destructive' | 'info' | 'secondary']
 const STATE: Record<FeatureState, Tag> = { done: ['Done', 'success'], partial: ['Partly', 'warning'], missing: ['Missing', 'destructive'], na: ['Not needed', 'secondary'] }
 const RELEASE: Record<FeatureRelease, Tag> = { production: ['Production', 'success'], staging: ['Staging', 'info'], local: ['Local only', 'warning'], none: ['Not yet', 'secondary'] }
-const TESTS: Record<FeatureTests, Tag> = { e2e: ['e2e', 'success'], api: ['API only', 'info'], demo: ['Demo only', 'warning'], none: ['No test', 'destructive'] }
+const TESTS: Record<FeatureTests, Tag> = { both: ['e2e and API', 'success'], e2e: ['e2e only', 'warning'], api: ['API only', 'warning'], demo: ['Demo only', 'destructive'], none: ['No test', 'destructive'] }
+/** What a feature lacks until its tests are done: both tests exist and none has to run again. */
+const TESTS_LACK: Record<FeatureTests, string | null> = { both: null, e2e: 'no API test', api: 'no e2e test', demo: 'demo only', none: 'no tests' }
+const testsDone = (f: ProjectFeature) => f.tests === 'both' && !f.rerun
+const testsTag = (f: ProjectFeature): Tag => (testsDone(f) ? ['Done', 'success'] : ['Not done', TESTS[f.tests][1] === 'destructive' ? 'destructive' : 'warning'])
+const testsNote = (f: ProjectFeature) => [TESTS_LACK[f.tests], f.rerun && 'run again'].filter((x): x is string => !!x).map((x) => tr(x)).join(', ')
 
 const built = (f: ProjectFeature) => f.web_release !== 'none'
 const unfinished = (s: FeatureState) => s === 'partial' || s === 'missing'
@@ -21,8 +26,7 @@ const VIEWS = {
   all: ['All features', () => true],
   release: ['Built, not in production', (f) => built(f) && f.web_release !== 'production'],
   phone: ['Incomplete in the phone app', (f) => unfinished(f.phone)],
-  test: ['Built, without an e2e test', (f) => built(f) && f.tests !== 'e2e'],
-  rerun: ['Tests to run again', (f) => f.rerun],
+  test: ['Built, tests not done', (f) => built(f) && !testsDone(f)],
   web: ['Not finished on the web', (f) => unfinished(f.web)],
 } satisfies Record<string, [string, (f: ProjectFeature) => boolean]>
 export type RoadmapView = keyof typeof VIEWS
@@ -53,7 +57,7 @@ function Row({ f }: { f: ProjectFeature }) {
         <span className="roadmap-name"><ChevronRight size={14} aria-hidden="true" />{f.name}</span>
         <Cell label={tr('Web')}><TagBadge tag={STATE[f.web]} /></Cell>
         <Cell label={tr('Phone app')} note={phoneNote}><TagBadge tag={STATE[f.phone]} /></Cell>
-        <Cell label={tr('Tests')} note={f.rerun && tr('run again')}><TagBadge tag={TESTS[f.tests]} /></Cell>
+        <Cell label={tr('Tests')} note={testsNote(f)}><TagBadge tag={testsTag(f)} /></Cell>
         <Cell label={tr('Released')}><TagBadge tag={RELEASE[f.web_release]} /></Cell>
       </summary>
       <div className="roadmap-more">
@@ -128,9 +132,8 @@ export function ProjectRoadmap({ id, view }: { id: string; view: RoadmapView }) 
         <section className="roadmap-notes">
           <h2>{tr('What the tests column means')}</h2>
           <dl>
-            <dt><TagBadge tag={TESTS.e2e} /></dt><dd>{tr('A browser test against the real service exists.')}</dd>
-            <dt><TagBadge tag={TESTS.api} /></dt><dd>{tr('Only the API is tested, not the screens.')}</dd>
-            <dt><TagBadge tag={TESTS.demo} /></dt><dd>{tr('The screens are tested only on demo data.')}</dd>
+            <dt><TagBadge tag={['Done', 'success']} /></dt><dd>{tr('The feature has an e2e test and an API test, and neither has to run again.')}</dd>
+            <dt><TagBadge tag={['Not done', 'warning']} /></dt><dd>{tr('One of the two is missing or has to run again. A test on demo data does not count.')}</dd>
             <dt><small>{tr('run again')}</small></dt><dd>{tr('The code changed after the last run of the test.')}</dd>
           </dl>
         </section>

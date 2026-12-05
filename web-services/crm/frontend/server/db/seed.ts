@@ -246,15 +246,15 @@ function roadmap(pid: string): void {
   })
   // group, name, description, web, phone, web release, phone release, tests, missing, test files
   const rows: [string, string, string, FeatureState, FeatureState, FeatureRelease, FeatureRelease, FeatureTests, string, string][] = [
-    ['Catalog', 'Product pages', 'Photos, the price, the stock and similar products.', 'done', 'done', 'production', 'production', 'e2e', '', 'e2e/product.spec.ts'],
+    ['Catalog', 'Product pages', 'Photos, the price, the stock and similar products.', 'done', 'done', 'production', 'production', 'both', '', 'e2e/product.spec.ts;api/product.test.ts'],
     ['Catalog', 'Search', 'Search by name with filters by price and category.', 'done', 'partial', 'production', 'production', 'api', 'The phone app has no filters', 'api/search.test.ts'],
-    ['Catalog', 'Wish list', 'A customer keeps products for later.', 'done', 'missing', 'staging', 'none', 'e2e', 'Not in the phone app yet', 'e2e/wish-list.spec.ts'],
+    ['Catalog', 'Wish list', 'A customer keeps products for later.', 'done', 'missing', 'staging', 'none', 'both', 'Not in the phone app yet', 'e2e/wish-list.spec.ts;api/wish-list.test.ts'],
     ['Orders', 'Cart and checkout', 'The cart, the delivery and the payment.', 'done', 'done', 'production', 'production', 'e2e', '', 'e2e/checkout.spec.ts'],
     ['Orders', 'Saved addresses', 'A customer picks an address of an earlier order.', 'done', 'missing', 'local', 'none', 'none', 'Not in the phone app yet', ''],
     ['Orders', 'Returns', 'A customer asks to return an order and follows the answer.', 'missing', 'missing', 'none', 'none', 'none', 'The rules of a return are not decided', ''],
     ['Administration', 'Stock import', 'The stock comes from a file once a day.', 'partial', 'na', 'staging', 'none', 'api', 'Errors of the file are not shown', 'api/import.test.ts'],
   ]
-  const list = (s: string) => (s ? [s] : [])
+  const list = (s: string) => s.split(';').filter(Boolean)
   for (const [group, name, description, web, phone, web_release, phone_release, tests, missing, file] of rows) {
     t.project_features.push({ workspace_id: pid, id: nextId('feature'), project_id: id, group, name, description, web, phone, web_release, phone_release, tests, rerun: name === 'Wish list', missing: list(missing), tasks: [], test_files: list(file) })
   }

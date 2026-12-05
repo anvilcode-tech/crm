@@ -76,6 +76,20 @@
 .crm-cabinet .ui-button-default:hover, .layout-auth .ui-button-default:hover { background: #ea580c; }
 .crm-cabinet .ui-button-outline, .layout-auth .ui-button-outline { border-color: var(--foreground); }
 
+/* the top line: the brand of the sidebar and the header of the page are one line of one height; the header is solid and at the very top, so a scrolled page goes under it unseen */
+.crm-cabinet .ui-shell-header, .crm-cabinet .ui-sidebar-header { box-sizing: border-box; height: 64px; min-height: 64px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--border); }
+.crm-cabinet .ui-shell-header { top: 0; margin: 0; border-radius: 0; background: var(--background); box-shadow: none; }
+.crm-cabinet .ui-shell-header-start { padding-left: 0; }
+.crm-cabinet .ui-sidebar-header { flex: none; }
+.crm-cabinet .crm-workspace-switch { margin-top: 12px; }
+/* a phone has room for one name: the page itself */
+@media (max-width: 800px) {
+  .crm-cabinet .ui-shell-header .ui-breadcrumb-item:not(:last-child), .crm-cabinet .ui-shell-header .ui-breadcrumb-separator { display: none; }
+  .crm-cabinet .ui-shell-header .ui-breadcrumb-list { flex-wrap: nowrap; }
+  .crm-cabinet .ui-shell-header .ui-breadcrumb-item { min-width: 0; }
+  .crm-cabinet .ui-shell-header .ui-breadcrumb-page { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
 /* the sidebar: the active item is the tinted panel with an orange rule on the left */
 .crm-cabinet .ui-sidebar-button[data-active="true"], .crm-cabinet .ui-sidebar-sub-button[data-active="true"] { box-shadow: inset 3px 0 0 var(--primary); font-weight: 700; }
 .crm-cabinet .ui-sidebar-group-label { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #c2410c; }

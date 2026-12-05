@@ -643,15 +643,15 @@ async fn roadmap(db: &DatabaseTransaction, pid: i64) -> Result<()> {
     .await?;
     // (group, name, description, web, phone, web release, phone release, tests, missing, test files)
     let rows = [
-        ("Catalog", "Product pages", "Photos, the price, the stock and similar products.", "done", "done", "production", "production", "e2e", "", "e2e/product.spec.ts"),
+        ("Catalog", "Product pages", "Photos, the price, the stock and similar products.", "done", "done", "production", "production", "both", "", "e2e/product.spec.ts;api/product.test.ts"),
         ("Catalog", "Search", "Search by name with filters by price and category.", "done", "partial", "production", "production", "api", "The phone app has no filters", "api/search.test.ts"),
-        ("Catalog", "Wish list", "A customer keeps products for later.", "done", "missing", "staging", "none", "e2e", "Not in the phone app yet", "e2e/wish-list.spec.ts"),
+        ("Catalog", "Wish list", "A customer keeps products for later.", "done", "missing", "staging", "none", "both", "Not in the phone app yet", "e2e/wish-list.spec.ts;api/wish-list.test.ts"),
         ("Orders", "Cart and checkout", "The cart, the delivery and the payment.", "done", "done", "production", "production", "e2e", "", "e2e/checkout.spec.ts"),
         ("Orders", "Saved addresses", "A customer picks an address of an earlier order.", "done", "missing", "local", "none", "none", "Not in the phone app yet", ""),
         ("Orders", "Returns", "A customer asks to return an order and follows the answer.", "missing", "missing", "none", "none", "none", "The rules of a return are not decided", ""),
         ("Administration", "Stock import", "The stock comes from a file once a day.", "partial", "na", "staging", "none", "api", "Errors of the file are not shown", "api/import.test.ts"),
     ];
-    let list = |s: &str| if s.is_empty() { json!([]) } else { json!([s]) };
+    let list = |s: &str| json!(s.split(';').filter(|x| !x.is_empty()).collect::<Vec<_>>());
     for (i, (group, name, description, web, phone, web_release, phone_release, tests, missing, file)) in rows.into_iter().enumerate() {
         project_features::ActiveModel {
             workspace_id: Set(pid),

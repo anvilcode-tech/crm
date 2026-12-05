@@ -10,6 +10,7 @@ mod m20261202_000002_workspaces;
 mod m20261202_000003_people;
 mod m20261204_000001_project_roadmaps;
 mod m20261205_000001_integrations;
+mod m20261206_000001_feature_tests_both;
 
 pub struct Migrator;
 
@@ -27,6 +28,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261202_000003_people::Migration),
             Box::new(m20261204_000001_project_roadmaps::Migration),
             Box::new(m20261205_000001_integrations::Migration),
+            Box::new(m20261206_000001_feature_tests_both::Migration),
             // inject-above (do not remove this comment)
         ]
     }

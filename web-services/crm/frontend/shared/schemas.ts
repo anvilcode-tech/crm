@@ -482,8 +482,8 @@ export type FeatureState = (typeof FEATURE_STATES)[number]
 /** How far a feature is released; `none` = not built yet. */
 export const FEATURE_RELEASES = ['none', 'local', 'staging', 'production'] as const
 export type FeatureRelease = (typeof FEATURE_RELEASES)[number]
-/** The best test of a feature: a browser test of the real service, a test of the API, a test on demo data only, none. */
-export const FEATURE_TESTS = ['e2e', 'api', 'demo', 'none'] as const
+/** The tests a feature has: a browser test of the real service and a test of the API (only `both` is done), one of the two, a test on demo data only, none. */
+export const FEATURE_TESTS = ['both', 'e2e', 'api', 'demo', 'none'] as const
 export type FeatureTests = (typeof FEATURE_TESTS)[number]
 /** A product the team makes (a site, an app), for a customer or its own. */
 export interface Project {
@@ -512,7 +512,7 @@ export interface ProjectFeature {
   web_release: FeatureRelease
   phone_release: FeatureRelease
   tests: FeatureTests
-  /** the code changed after the last run of the tests */
+  /** the code changed after the last run of the tests: they are not done until they ran again */
   rerun: boolean
   missing: string[]
   tasks: string[]

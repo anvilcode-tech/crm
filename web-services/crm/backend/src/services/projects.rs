@@ -17,7 +17,7 @@ const FEATURE: &str = "Feature";
 
 pub const STATES: [&str; 4] = ["done", "partial", "missing", "na"];
 pub const RELEASES: [&str; 4] = ["none", "local", "staging", "production"];
-pub const TESTS: [&str; 4] = ["e2e", "api", "demo", "none"];
+pub const TESTS: [&str; 5] = ["both", "e2e", "api", "demo", "none"];
 
 #[derive(Debug, Deserialize)]
 pub struct Input {
