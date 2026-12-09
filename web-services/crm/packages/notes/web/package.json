@@ -1,0 +1,20 @@
+{
+  "name": "@anvilcrm/notes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Notes for AnvilCRM: the smallest module with every part of the contract (a cabinet page, a dashboard widget, an admin page, translations). The UI half of the notes package (its backend half is packages/notes/server).",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "dependencies": {
+    "@anvilcrm/web-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "@types/react": "19.3.0"
+  }
+}

@@ -1,0 +1,12 @@
+[package]
+name = "anvilcrm-tasks"
+description = "Tasks for AnvilCRM: tasks of the workspace with an assignee, a due date and a priority, linked to a record of any module (a project, a client). Depends on anvilcrm-sdk only."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anvilcrm-sdk.workspace = true
+serde.workspace = true
+sqlx.workspace = true

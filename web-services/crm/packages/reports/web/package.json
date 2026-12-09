@@ -1,0 +1,20 @@
+{
+  "name": "@anvilcrm/reports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reports for AnvilCRM: the counters of every module, the activity of the workspace and a PDF download. The UI half of the reports package (its backend half is packages/reports/server).",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "dependencies": {
+    "@anvilcrm/web-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "@types/react": "19.3.0"
+  }
+}

@@ -1,0 +1,12 @@
+[package]
+name = "anvilcrm-notes"
+description = "Notes for AnvilCRM: the smallest module that uses every part of the module contract (tables, workspace permissions, routes, events in and out, a counter, admin permissions and an admin route). Depends on anvilcrm-sdk only."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anvilcrm-sdk.workspace = true
+serde.workspace = true
+sqlx.workspace = true

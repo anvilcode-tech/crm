@@ -1,0 +1,12 @@
+[package]
+name = "anvilcrm-deals"
+description = "Deals for AnvilCRM: the sales pipeline of a workspace with its own stages; a deal belongs to a company and a person of the core. Depends on anvilcrm-sdk only."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anvilcrm-sdk.workspace = true
+serde.workspace = true
+sqlx.workspace = true

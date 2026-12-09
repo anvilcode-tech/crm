@@ -1,0 +1,7 @@
+# the frontend core (frontend/sdk, frontend/app with the people and companies of the core) and the extension packages (packages/*/web)
+packages:
+  - frontend/sdk
+  - frontend/app
+  - packages/*/web
+allowBuilds:
+  esbuild: true

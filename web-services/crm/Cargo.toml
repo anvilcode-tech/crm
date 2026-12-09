@@ -1,0 +1,46 @@
+# AnvilCRM: one Cargo workspace for the core (backend/crates, people and companies included), the binary (backend/app)
+# and the extension packages (packages/*/server). A third-party module lives in its own repository and depends on `anvilcrm-sdk` only.
+[workspace]
+resolver = "2"
+members = ["backend/crates/*", "backend/app", "packages/*/server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+anvilcrm-sdk = { path = "backend/crates/sdk" }
+anvilcrm-core = { path = "backend/crates/core" }
+anvilcrm-server = { path = "backend/crates/server" }
+anvilcrm-reports = { path = "packages/reports/server" }
+anvilcrm-notes = { path = "packages/notes/server" }
+anvilcrm-agency = { path = "packages/agency/server" }
+anvilcrm-deals = { path = "packages/deals/server" }
+anvilcrm-tasks = { path = "packages/tasks/server" }
+anvilcrm-invoices = { path = "packages/invoices/server" }
+
+anyhow = "1"
+argon2 = "0.5"
+async-trait = "0.1"
+axum = "0.8"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
+clap = { version = "4", features = ["derive", "env"] }
+hex = "0.4"
+printpdf = "0.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json", "macros"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time", "signal"] }
+tower-http = { version = "0.6", features = ["fs", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# password hashing is far too slow without optimisation, even in a dev build
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3

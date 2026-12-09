@@ -1,15 +1,17 @@
 # the context of web-services/crm/frontend/Dockerfile is the repository root: only what the build needs goes in
 *
-!prototypes/ui
 !packages/jsr/admin
 !packages/jsr/toast
 !packages/jsr/cast
 !packages/cargo/seed/cast.json
-!prototypes/ai-comments-plugin.js
-!prototypes/ui-suite-plugin.js
+!web-services/crm/package.json
+!web-services/crm/pnpm-lock.yaml
+!web-services/crm/pnpm-workspace.yaml
 !web-services/crm/frontend
+!web-services/crm/packages
 **/node_modules
 **/dist
-**/dist-demo
+**/target
 **/.git
-web-services/crm/frontend/e2e
+web-services/crm/packages/*/server
+web-services/crm/frontend/Dockerfile*

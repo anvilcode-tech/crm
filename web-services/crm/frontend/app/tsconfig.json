@@ -1,0 +1,66 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": [
+      "vite/client"
+    ],
+    "paths": {
+      "@lab/admin": [
+        "../../../../packages/jsr/admin/src/index.ts"
+      ],
+      "@lab/admin/*": [
+        "../../../../packages/jsr/admin/src/*"
+      ],
+      "@lab/cast": [
+        "../../../../packages/jsr/cast/src/index.ts"
+      ],
+      "@lab/toast": [
+        "../../../../packages/jsr/toast/src/index.tsx"
+      ],
+      "@lab/toast/*": [
+        "../../../../packages/jsr/toast/src/*"
+      ],
+      "react": [
+        "./node_modules/@types/react"
+      ],
+      "react/*": [
+        "./node_modules/@types/react/*"
+      ],
+      "react-dom": [
+        "./node_modules/@types/react-dom"
+      ],
+      "react-dom/*": [
+        "./node_modules/@types/react-dom/*"
+      ],
+      "@tanstack/react-query": [
+        "./node_modules/@tanstack/react-query/build/modern/index.d.ts"
+      ],
+      "@tanstack/react-router": [
+        "./node_modules/@tanstack/react-router/dist/esm/index.d.ts"
+      ],
+      "zod": [
+        "./node_modules/zod/index.d.cts"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "../sdk/src",
+    "../../packages/*/web/src"
+  ]
+}

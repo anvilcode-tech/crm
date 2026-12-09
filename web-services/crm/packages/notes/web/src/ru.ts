@@ -1,0 +1,31 @@
+import type { Dict } from '@anvilcrm/web-sdk'
+
+/** The Russian texts of the notes module. */
+export const ru: Dict = {
+  Notes: 'Заметки',
+  'Short notes of the workspace. Adding a contact writes one by itself.': 'Короткие заметки пространства. Новый контакт добавляет заметку сам.',
+  'Write a note': 'Напишите заметку',
+  Add: 'Добавить',
+  'No notes yet.': 'Заметок пока нет.',
+  Automatic: 'Автоматически',
+  Pin: 'Закрепить',
+  Unpin: 'Открепить',
+  Delete: 'Удалить',
+  All: 'Все',
+  'All notes': 'Все заметки',
+  Pinned: 'Закреплённые',
+  'Pinned notes': 'Закреплённые заметки',
+  'The notes the team pinned.': 'Заметки, которые закрепила команда.',
+  'No pinned notes.': 'Закреплённых заметок нет.',
+  'The latest notes of every workspace of the installation.': 'Последние заметки всех пространств установки.',
+  Workspace: 'Пространство',
+  Note: 'Заметка',
+  Author: 'Автор',
+  Created: 'Создана',
+  'Contact added: {name}': 'Добавлен контакт: {name}',
+  'A note is 1 to 2000 characters': 'Заметка — от 1 до 2000 символов',
+  'Note not found': 'Заметка не найдена',
+  'See notes': 'Видеть заметки',
+  'Write and pin notes': 'Писать и закреплять заметки',
+  'Delete notes': 'Удалять заметки',
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@anvilcrm/invoices",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Invoices for AnvilCRM: numbered invoices with lines, payments in parts, overdue ones first, a printable invoice. The UI half of the invoices package (its backend half is packages/invoices/server).",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "dependencies": {
+    "@anvilcrm/web-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "@types/react": "19.3.0"
+  }
+}

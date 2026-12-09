@@ -1,0 +1,10 @@
+{
+  "name": "anvilcrm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @anvilcrm/app dev",
+    "build": "pnpm --filter @anvilcrm/app build",
+    "typecheck": "pnpm --filter @anvilcrm/app typecheck"
+  }
+}

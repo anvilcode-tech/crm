@@ -1,8 +1,6 @@
-node_modules
 target
+node_modules
 dist
-dist-demo
-storybook-static
 .env
 .env.local
 compose.override.yaml

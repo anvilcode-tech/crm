@@ -1,0 +1,12 @@
+[package]
+name = "anvilcrm-invoices"
+description = "Invoices for AnvilCRM: numbered invoices with lines, sent, paid in parts or at once, overdue ones first. Depends on anvilcrm-sdk only."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anvilcrm-sdk.workspace = true
+serde.workspace = true
+sqlx.workspace = true

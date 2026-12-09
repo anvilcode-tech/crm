@@ -1,0 +1,20 @@
+{
+  "name": "@anvilcrm/agency",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Agency for AnvilCRM: a web development agency in one workspace (the director's view of every project, late ones first; leads that become clients with a first project; clients). The UI half of the agency package (its backend half is packages/agency/server).",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "dependencies": {
+    "@anvilcrm/web-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "@types/react": "19.3.0"
+  }
+}

@@ -1,0 +1,12 @@
+[package]
+name = "anvilcrm-agency"
+description = "Agency for AnvilCRM: a web development agency in one workspace: leads that become clients, the projects of the clients with six stages, and the director's view (late projects first). Depends on anvilcrm-sdk only."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anvilcrm-sdk.workspace = true
+serde.workspace = true
+sqlx.workspace = true

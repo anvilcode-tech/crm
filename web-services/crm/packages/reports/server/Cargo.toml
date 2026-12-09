@@ -1,0 +1,13 @@
+[package]
+name = "anvilcrm-reports"
+description = "Reports for AnvilCRM: collects the counters of every module and the activity of the workspace, answers JSON and a PDF. Depends on anvilcrm-sdk only."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anvilcrm-sdk.workspace = true
+printpdf.workspace = true
+serde.workspace = true
+sqlx.workspace = true

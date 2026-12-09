@@ -1,0 +1,20 @@
+{
+  "name": "@anvilcrm/deals",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deals for AnvilCRM: the pipeline of a workspace (a board by stage, a list, one deal), a Deals tab on companies and people, and the stage settings. The UI half of the deals package (its backend half is packages/deals/server).",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "dependencies": {
+    "@anvilcrm/web-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "@types/react": "19.3.0"
+  }
+}

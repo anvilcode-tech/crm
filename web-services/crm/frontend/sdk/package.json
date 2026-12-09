@@ -1,0 +1,21 @@
+{
+  "name": "@anvilcrm/web-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The public contract of the AnvilCRM frontend: defineModule, the API client, i18n, the shell context and the UI building blocks. A module UI imports only this package.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.107.1",
+    "@tanstack/react-router": "^1.170.46",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "5.107.1",
+    "@tanstack/react-router": "1.170.46",
+    "react": "19.3.1",
+    "@types/react": "19.3.0"
+  }
+}

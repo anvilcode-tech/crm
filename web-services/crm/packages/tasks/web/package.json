@@ -1,0 +1,20 @@
+{
+  "name": "@anvilcrm/tasks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tasks for AnvilCRM: the tasks of a workspace (mine, everybody's, a list or a board), linked to records of other modules. The UI half of the tasks package (its backend half is packages/tasks/server).",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "dependencies": {
+    "@anvilcrm/web-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "@types/react": "19.3.0"
+  }
+}

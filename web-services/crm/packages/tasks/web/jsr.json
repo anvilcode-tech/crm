@@ -1,0 +1,22 @@
+{
+  "name": "@anvilcrm/tasks",
+  "version": "0.1.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "imports": {
+    "@anvilcrm/web-sdk": "jsr:@anvilcrm/web-sdk@^0.1.0",
+    "react": "npm:react@^19.3.1",
+    "@types/react": "npm:@types/react@^19.3.0"
+  },
+  "publish": {
+    "include": ["src", "jsr.json"]
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "jsxImportSourceTypes": "@types/react",
+    "lib": ["dom", "dom.iterable", "esnext"]
+  }
+}

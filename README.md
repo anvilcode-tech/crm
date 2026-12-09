@@ -1,20 +1,18 @@
-# AnvilCode CRM
+# AnvilCRM
 
-An open-source CRM for small and medium businesses: leads and a sales pipeline, contacts and accounts, tasks with time tracking and reminders, a product catalog
-with price books and a quote calculator, quotes and documents, a support desk, automation rules, a team hub (wiki, comments with @mentions, notifications),
-analytics, and projects with roadmaps. English and Russian.
+An open-source, modular CRM: a small core (accounts, workspaces, roles and permissions, teams, people and companies) that **modules** extend. This build has
+deals (a sales pipeline), tasks, invoices, notes, reports and agency (projects done by a team through stages: tech docs, design, MVP, tests, deploy, support).
+English and Russian.
 
-**Try it:** https://crm.anvilcode.ru/demo · **Source:** https://github.com/anvilcode-tech/crm — the whole cabinet runs in your browser on demo data, no sign-up.
-
-Built and maintained by [AnvilCode](https://anvilcode.ru) — we build custom CRM, ERP and web services in one-week sprints, and the code is always yours.
+Built and maintained by [AnvilCode](https://anvilcode.ru): we build custom CRM, ERP and web services in one-week sprints, and the code is always yours.
 [Order a CRM like this](https://anvilcode.ru/crm).
 
 ## Stack
 
-- **Backend:** [loco](https://loco.rs) (Rust, axum, SeaORM) + PostgreSQL, Valkey/Redis for background jobs; Tera + htmx for the public landing.
-- **Cabinet:** React + TypeScript, Vite, TanStack Router and Query, zod schemas shared with the in-page backend.
-- **In-page backend:** a Hono app behind an MSW service worker answers the same API inside the browser. It powers the public demo and lets you build
-  screens with no server running.
+- **Backend:** Rust, [axum](https://github.com/tokio-rs/axum) and [sqlx](https://github.com/launchbadge/sqlx) on PostgreSQL. Every module brings its own migrations,
+  permissions, records and events; modules never point at each other's tables (links go through the record registry, news through events).
+- **Frontend:** React + TypeScript, Vite, TanStack Router and Query. A module's UI is a package of the pnpm workspace that adds pages, tabs, actions,
+  widgets and settings pages to the shell.
 
 ## Layout
 
@@ -22,14 +20,14 @@ The folders keep their paths of the AnvilCode monorepo, so relative imports work
 
 | folder | what |
 |---|---|
-| `web-services/crm/backend` | the loco application: the JSON API under `/api/crm`, auth, the admin API, mails, the landing |
-| `web-services/crm/frontend` | the React cabinet (`src/`), the in-page backend (`server/`, `mocks/`), the shared schemas (`shared/`) |
-| `packages/cargo/loco_admin` | the shared admin API of our loco services (users, roles, tasks, mails) |
-| `packages/cargo/observability` | JSON logs, OpenTelemetry traces and RED metrics for loco |
-| `packages/cargo/seed`, `packages/jsr/cast` | the fixed test users of the development stack (names and e-mails, `cast.json`), for Rust and for TypeScript; their pictures (`packages/cargo/seed/avatars`) are internal and must not be in this repository |
-| `packages/jsr/admin`, `packages/jsr/toast` | the shared admin UI and toasts (TypeScript) |
-| `prototypes/ui` | the UI kit (shadcn-style components) |
-| `prototypes/debug-panel`, `prototypes/*-plugin.js` | development-only Vite plugins (debug panel, in-page tests); not part of a production build |
+| `web-services/crm/backend` | the core crates (`crates/sdk`, `crates/core`, `crates/server`) and the `anvilcrm` binary (`app`, modules chosen by Cargo features) |
+| `web-services/crm/frontend` | the web SDK (`sdk`) and the app (`app`): the site, the cabinet `/app` and the admin `/app/admin` |
+| `web-services/crm/packages/<module>` | each module: `server` (a Rust crate) and `web` (its UI package) |
+| `web-services/crm/docs` | where modules are going (`modules.md`) |
+| `packages/jsr/admin`, `packages/jsr/toast`, `packages/jsr/cast` | the shared admin UI, toasts and the test people of the development stack |
+| `packages/cargo/seed` | the test people for Rust (`cast.json`); they are made only on a development or staging deployment, never with `DEPLOYMENT_ENV=prod` |
+
+The guide to a module of your own is in the app at `/docs/custom`, and in `web-services/crm/README.md`.
 
 ## Install
 
@@ -37,42 +35,28 @@ On a server with Docker (Compose 2.24 or newer), git and about 4 GB of memory fo
 
 ```sh
 git clone https://github.com/anvilcode-tech/crm.git && cd crm
-cp .env.example .env            # the address, the secrets and the administrator
+cp .env.example .env            # the address, the database password and the administrator
 docker compose up -d --build    # the first build compiles the Rust backend: 10 to 20 minutes
 ```
 
-Open `CRM_URL`, sign in as the administrator and make the first workspace. The CRM answers plain http on `CRM_PORT`: put it behind the proxy that has your certificate (Caddy, nginx, traefik).
-By default only invited people can sign up (`SIGNUP`).
+Open `CRM_URL`, sign in at `/app/login` as the administrator and make the first workspace. The CRM answers plain http on `CRM_PORT`: put it behind the proxy
+that has your certificate (Caddy, nginx, traefik). By default nobody can sign up (`SIGNUP=closed`): the administrator adds people at `/app/admin`.
 
 - **Update:** `git pull && docker compose up -d --build`. The database is migrated at the start: make a backup first.
 - **Backup:** `docker compose exec -T postgres pg_dump -U crm -Fc crm > crm.pgdump`
 - **Own settings:** `compose.override.yaml` next to `compose.yaml`; git ignores it.
 
-Everything is built from this repository and public packages (crates.io, npm): our shared crates and packages are in `packages/`, nothing comes from a private registry.
+Everything is built from this repository and public packages (crates.io, npm).
 
 ## Run for development
 
-The cabinet alone, on the in-page backend (no Rust, no database):
-
 ```sh
-cd web-services/crm/frontend
-pnpm install
-pnpm dev            # http://localhost:5173/app/demo: the demo, signed in as the "Demo User"
+docker run -d --name anvilcrm-pg -e POSTGRES_USER=anvil -e POSTGRES_PASSWORD=anvil -e POSTGRES_DB=anvilcrm -p 55432:5432 postgres:17-alpine
+cd web-services/crm
+DATABASE_URL=postgres://anvil:anvil@localhost:55432/anvilcrm cargo run -p anvilcrm    # the API on :5160 (serve | migrate | modules)
+pnpm install && pnpm dev                                                               # the site on :5173, /api proxied to :5160
 ```
-
-`http://localhost:5173/app` in another tab is the same cabinet for development, with the test users of
-`packages/cargo/seed/cast.json` (`<slug>@gmail.com` / `pass`).
-
-The full stack (stable Rust, PostgreSQL, Valkey or Redis): see [web-services/crm/backend/README.md](web-services/crm/backend/README.md) and
-[web-services/crm/README.md](web-services/crm/README.md) for the API, the routes and the configuration.
-
-Production build of the cabinet: `pnpm build` (the in-page backend is left out); the demo build: `pnpm build:demo` (into `dist-demo`, served at `/demo`).
-
-## Status
-
-AnvilCode CRM is developed in the open. It has automation rules that run, leads from site forms, messages to Telegram and by e-mail,
-webhooks, CSV import and a full export. Coming next: multi-step scenarios and a plugin API (middlewares, custom modules, integrations) so a business can extend the CRM without forking it.
 
 ## License
 
-[MIT](LICENSE)
+MIT, see [LICENSE](LICENSE). Free to use, change and sell. Paid: modules made for you, and support.

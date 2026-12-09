@@ -1,9 +1,0 @@
-{
-  "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "target": "ES2022",
-    "allowImportingTsExtensions": true,
-    "paths": { "hono": ["../node_modules/hono/dist/index.js"], "hono/route": ["../node_modules/hono/dist/helper/route/index.js"], "@lab/cast": ["../../../../packages/jsr/cast/src/index.ts"], "@lab/admin-server": ["../../../../packages/jsr/admin/server/index.ts"], "@lab/admin-server/*": ["../../../../packages/jsr/admin/server/*"] }
-  }
-}
